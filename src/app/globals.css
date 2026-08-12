@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  /* Theme Config Variables (Grey, White & Sky Blue Aesthetic) */
+  --color-background: #FFFFFF;                  /* Clean White Base */
+  --color-foreground: #0F172A;                  /* Deep Slate Charcoal for primary text */
+  --color-bg-cool-light: #F8FAFC;               /* Light Cool Grey */
+  --color-bg-cool-mid: #F1F5F9;                 /* Medium Cool Grey */
+  
+  --color-card: #FFFFFF;                        /* Pure White Cards */
+  --color-muted-border: #E2E8F0;                /* Subtle Soft Borders */
+  
+  --color-text-secondary: #64748B;              /* Muted Cool Grey text */
+  
+  /* Primary Accent (Sky Blue Spectrum) */
+  --color-primary-accent: #0EA5E9;              /* Primary Sky Blue */
+  --color-primary-accent-hover: #38BDF8;        /* Hover / Light Accent */
+  --color-primary-accent-tint: #E0F2FE;         /* Soft Tint / Background Highlight */
+
+  /* Reusable Gradients */
+  --background-image-brand-gradient: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+  --background-image-soft-gradient: linear-gradient(180deg, rgba(224, 242, 254, 0.4) 0%, rgba(255, 255, 255, 0) 100%);
+  
+  /* Reusable Shadows & Glows */
+  --shadow-soft-glow: 0 10px 25px -5px rgba(14, 165, 233, 0.15);
+  --shadow-diffused: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  
+  --font-sans: var(--font-body), 'Inter', sans-serif;
+  --font-heading: var(--font-heading), 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  background-color: var(--color-background) !important;
+  color: var(--color-foreground) !important;
+  font-family: var(--font-sans);
+}
+
+/* Elegant Heading Style presets */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* Frosted glass utility class */
+.glassmorphism {
+  background-color: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.3; transform: scale(1) translate(0, 0); }
+  50% { opacity: 0.6; transform: scale(1.1) translate(10px, -10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 10s ease-in-out infinite;
+}
+
+.bg-grid-pattern {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+}
