@@ -36,7 +36,7 @@ export default function HomePage() {
       dispatch(fetchProducts());
     }
   }, [dispatch, categories.length, products.length]);
- 
+
   return (
     <main className="flex flex-col bg-background">
       <HeroSection />
@@ -47,7 +47,7 @@ export default function HomePage() {
         <FAQs />
       </div>
       <ContactSection />
-      <ShowPieces />
+      {/* <ShowPieces /> */}
     </main>
   );
 }
