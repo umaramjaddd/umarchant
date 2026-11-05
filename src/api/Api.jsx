@@ -35,7 +35,7 @@ export const fetchSubCategoriesAPI = async () => {
 export const fetchProductsAPI = async () => {
   console.log("[Supabase API] fetchProductsAPI triggered");
   try {
-    const { data, error } = await supabase.from('products').select('*');
+    const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
     if (error) {
       console.error("[Supabase API] fetchProductsAPI Error returned from Supabase:", error);
       throw new Error(error.message);

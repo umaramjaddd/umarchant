@@ -162,7 +162,7 @@ export const deleteSubCategory = async (id) => {
 
 // Products
 export const getProducts = async () => {
-  const { data, error } = await supabase.from('products').select('*');
+  const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
   if (error) throw error;
   return data;
 };
@@ -176,8 +176,8 @@ export const addProduct = async (product, thumbnailFile, otherImageFiles) => {
   console.log("📷 Thumbnail file present:", !!thumbnailFile);
   console.log("📚 Secondary files count queued:", otherImageFiles?.length || 0);
 
-  let thumbnailUrl = null;
-  let otherImagesUrls = [];
+  let thumbnailUrl = product.thumbnail || null;
+  let otherImagesUrls = Array.isArray(product.images) ? [...product.images] : [];
 
   // 1. Upload Main Showcase Thumbnail
   if (thumbnailFile) {
