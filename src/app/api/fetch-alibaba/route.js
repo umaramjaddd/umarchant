@@ -1,18 +1,38 @@
 export async function POST(req) {
   try {
-    const { url } = await req.json();
+    const { url, query } = await req.json();
 
-    if (!url || typeof url !== "string") {
+    let targetUrl = typeof url === "string" ? url.trim() : "";
+    if (targetUrl) {
+      targetUrl = targetUrl.replace("://m.alibaba.com", "://www.alibaba.com");
+    }
+
+    // If query is provided without targetUrl
+    if (!targetUrl && query && typeof query === "string") {
+      const trimmedQuery = query.trim();
       return Response.json(
-        { success: false, error: "A valid Alibaba product URL is required." },
+        {
+          success: false,
+          requiresVerification: true,
+          searchUrl: `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(trimmedQuery)}`,
+          error: `Alibaba protects search queries with anti-bot verification. Please open the search tab, copy the product link, and click 'Paste & Fetch'.`,
+        },
+        { status: 422 }
+      );
+    }
+
+    if (!targetUrl) {
+      return Response.json(
+        {
+          success: false,
+          error: "A valid Alibaba product URL or product query is required.",
+        },
         { status: 400 }
       );
     }
 
-    const trimmedUrl = url.trim();
-
     // Fetch the Alibaba product page with browser-like headers
-    const response = await fetch(trimmedUrl, {
+    const response = await fetch(targetUrl, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -111,6 +131,7 @@ export async function POST(req) {
 
     return Response.json({
       success: true,
+      productUrl: targetUrl,
       title: title || "",
       thumbnail,
       otherImages,

@@ -39,9 +39,19 @@ export default function InlineProductEditor({
   // Submission status
   const [status, setStatus] = useState(null);
 
-  // Handle Alibaba Auto-Import
-  const handleFetchAlibaba = async () => {
-    if (!alibabaUrl || !alibabaUrl.trim()) {
+  // Quick search on Alibaba using product name in a new tab
+  const handleSearchAlibaba = () => {
+    const query = (formData.name || product.name || "").trim();
+    if (!query) {
+      return alert("Please enter a Piece Title first so we can search for it on Alibaba.");
+    }
+    const searchUrl = `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(query)}`;
+    window.open(searchUrl, "_blank", "noopener,noreferrer");
+  };
+
+  // Execute extraction with a specific URL
+  const executeFetch = async (targetUrl) => {
+    if (!targetUrl || !targetUrl.trim()) {
       return alert("Please enter an Alibaba product URL.");
     }
 
@@ -52,7 +62,7 @@ export default function InlineProductEditor({
       const res = await fetch("/api/fetch-alibaba", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: alibabaUrl.trim() }),
+        body: JSON.stringify({ url: targetUrl.trim() }),
       });
 
       const data = await res.json();
@@ -88,6 +98,53 @@ export default function InlineProductEditor({
       });
     } finally {
       setIsFetchingAlibaba(false);
+    }
+  };
+
+  // All-in-one: Auto-Find 1st match and import images directly
+  const handleAutoFetch1st = async () => {
+    // 1. Check if clipboard already holds an Alibaba product link
+    try {
+      const clipboardText = (await navigator.clipboard.readText() || "").trim();
+      if (clipboardText.includes("alibaba.com")) {
+        setAlibabaUrl(clipboardText);
+        await executeFetch(clipboardText);
+        return;
+      }
+    } catch {
+      // ignore clipboard access rejection
+    }
+
+    const query = (formData.name || product.name || "").trim();
+    if (!query) {
+      return alert("Please enter a Piece Title first so we can search Alibaba.");
+    }
+
+    // 2. Open search tab in browser (where user is verified)
+    handleSearchAlibaba();
+    setAlibabaStatus({
+      type: "info",
+      message: "Search tab opened! Right-click 1st product → 'Copy link address' → Click 'Paste & Fetch'.",
+    });
+  };
+
+  // 1-Click Clipboard Paste & Fetch
+  const handlePasteAndFetch = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const clean = (text || "").trim();
+      if (!clean) {
+        return alert("Clipboard is empty! Right-click an Alibaba product in your search tab, click 'Copy link address', then click Paste & Fetch.");
+      }
+      setAlibabaUrl(clean);
+      await executeFetch(clean);
+    } catch (err) {
+      console.warn("Clipboard access denied:", err);
+      if (alibabaUrl.trim()) {
+        await executeFetch(alibabaUrl);
+      } else {
+        alert("Please paste your copied Alibaba link into the box using Ctrl+V and click Fetch.");
+      }
     }
   };
 
@@ -207,6 +264,8 @@ export default function InlineProductEditor({
                 className={`text-[10px] px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 ${
                   alibabaStatus.type === "success"
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : alibabaStatus.type === "info"
+                    ? "bg-amber-50 text-amber-800 border border-amber-300"
                     : "bg-rose-50 text-rose-700 border border-rose-200"
                 }`}
               >
@@ -214,6 +273,8 @@ export default function InlineProductEditor({
                   icon={
                     alibabaStatus.type === "success"
                       ? "ri:checkbox-circle-line"
+                      : alibabaStatus.type === "info"
+                      ? "ri:information-line"
                       : "ri:error-warning-line"
                   }
                 />
@@ -222,17 +283,17 @@ export default function InlineProductEditor({
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-col md:flex-row gap-2">
             <div className="relative flex-1">
               <input
                 type="url"
-                placeholder="Paste Alibaba link (e.g. https://www.alibaba.com/product-detail/...)"
+                placeholder="Paste Alibaba link (e.g. alibaba.com/product-detail/...) or use quick buttons..."
                 value={alibabaUrl}
                 onChange={(e) => setAlibabaUrl(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    handleFetchAlibaba();
+                    executeFetch(alibabaUrl);
                   }
                 }}
                 disabled={isFetchingAlibaba}
@@ -243,24 +304,48 @@ export default function InlineProductEditor({
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary text-xs pointer-events-none"
               />
             </div>
-            <button
-              type="button"
-              onClick={handleFetchAlibaba}
-              disabled={isFetchingAlibaba || !alibabaUrl.trim()}
-              className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed shadow border-0 cursor-pointer flex-shrink-0"
-            >
-              {isFetchingAlibaba ? (
-                <>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {/* Step 1: Find in Alibaba */}
+              <button
+                type="button"
+                onClick={handleSearchAlibaba}
+                className="px-3.5 py-2 bg-white hover:bg-bg-cool-light text-foreground border border-muted-border hover:border-amber-500 text-[10px] font-bold uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm flex-shrink-0"
+                title="Search Alibaba for this product name in a new tab"
+              >
+                <Icon icon="ri:search-line" className="text-amber-500 text-xs" />
+                <span>1. Find in Alibaba</span>
+                <Icon icon="ri:external-link-line" className="text-text-secondary text-[10px]" />
+              </button>
+
+              {/* Step 2: 1-Click Clipboard Paste & Fetch */}
+              <button
+                type="button"
+                onClick={handlePasteAndFetch}
+                disabled={isFetchingAlibaba}
+                className="px-3.5 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-md border-0 cursor-pointer flex-shrink-0"
+                title="Paste link directly from your clipboard and fetch images in 1 click"
+              >
+                {isFetchingAlibaba ? (
                   <Icon icon="ri:loader-4-line" className="animate-spin text-xs" />
-                  <span>Fetching...</span>
-                </>
-              ) : (
-                <>
-                  <Icon icon="ri:download-cloud-2-line" className="text-xs" />
-                  <span>Fetch Images</span>
-                </>
-              )}
-            </button>
+                ) : (
+                  <Icon icon="ri:clipboard-line" className="text-xs" />
+                )}
+                <span>2. Paste & Fetch</span>
+              </button>
+
+              {/* Manual Fetch from entered URL */}
+              <button
+                type="button"
+                onClick={() => executeFetch(alibabaUrl)}
+                disabled={isFetchingAlibaba || !alibabaUrl.trim()}
+                className="px-3 py-2 bg-bg-cool-light hover:bg-muted-border/60 text-text-secondary hover:text-foreground border border-muted-border text-[10px] font-bold uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex-shrink-0"
+                title="Fetch images from the link in the input box"
+              >
+                <Icon icon="ri:download-cloud-2-line" className="text-xs" />
+                <span>Fetch</span>
+              </button>
+            </div>
           </div>
         </div>
 
