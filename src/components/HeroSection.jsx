@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { appName, appPhone } from "@/constants/appName.";
+import { appName, appPhone, tagLine } from "@/constants/appName.";
 import { Icon } from "@iconify/react";
 import Hero3DScene from "./Hero3DScene";
 
@@ -51,40 +51,40 @@ export default function HeroSection() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--sf-text)] opacity-60" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--sf-text)]" />
             </span>
-            <span className="text-[color:var(--sf-text)] text-[10px] font-bold uppercase tracking-[0.26em]">
-              Precision Atelier • Bulk Manufacturing
+            <span className="text-[color:var(--sf-text)] text-[10px] font-bold uppercase tracking-[0.24em]">
+              {tagLine} • Custom Apparel Factory
             </span>
           </div>
 
-          <h1 className="font-editorial font-bold text-5xl sm:text-6xl lg:text-[5.25rem] leading-[0.94] text-[color:var(--sf-text)] tracking-[-0.02em]">
-            <span className="block">Sculpted For</span>
+          <h1 className="font-editorial font-bold text-5xl sm:text-6xl lg:text-[5rem] leading-[0.95] text-[color:var(--sf-text)] tracking-[-0.02em]">
+            <span className="block">Custom Hoodies &amp;</span>
             <span className="block italic font-semibold text-[color:var(--sf-text-subtle)] mt-1">
-              Pure Performance
+              Sportswear Manufacturer
             </span>
           </h1>
 
           <p className="text-[color:var(--sf-text-muted)] text-sm md:text-base max-w-lg font-normal leading-relaxed tracking-wide">
-            {appName} is a modern custom apparel house crafting technical sportswear,
-            luxury heavyweight streetwear, and competition-grade team kits engineered to
-            international export standards.
+            {appName} manufactures custom hoodies, sports uniforms, and heavyweight
+            streetwear with your own logo, labels, and packaging. Start from just 50
+            pieces per design with fast worldwide shipping.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-1 pointer-events-auto">
             <Link
               href="/products"
-              className="px-9 py-4 bg-[var(--sf-btn-bg)] text-[color:var(--sf-btn-text)] font-bold tracking-[0.24em] uppercase text-[11px] text-center rounded-full shadow-[var(--sf-card-shadow)] hover:bg-[var(--sf-btn-hover)] hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-2.5"
+              className="px-9 py-4 bg-[var(--sf-btn-bg)] text-[color:var(--sf-btn-text)] font-bold tracking-[0.22em] uppercase text-[11px] text-center rounded-full shadow-[var(--sf-card-shadow)] hover:bg-[var(--sf-btn-hover)] hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-2.5"
             >
-              Explore Archive
+              Browse Products
               <Icon icon="ri:arrow-right-line" width="15" />
             </Link>
 
             <Link
               href={`https://wa.me/${appPhone.replace(/\D/g, "")}`}
               target="_blank"
-              className="px-9 py-4 border-2 border-[var(--sf-border-hover)] text-[color:var(--sf-text)] font-bold tracking-[0.24em] uppercase text-[11px] text-center rounded-full bg-[var(--sf-surface)]/95 backdrop-blur-md hover:bg-[var(--sf-btn-bg)] hover:text-[color:var(--sf-btn-text)] transition-all duration-300 flex items-center justify-center gap-2.5 shadow-sm"
+              className="px-9 py-4 border-2 border-[var(--sf-border-hover)] text-[color:var(--sf-text)] font-bold tracking-[0.22em] uppercase text-[11px] text-center rounded-full bg-[var(--sf-surface)]/95 backdrop-blur-md hover:bg-[var(--sf-btn-bg)] hover:text-[color:var(--sf-btn-text)] transition-all duration-300 flex items-center justify-center gap-2.5 shadow-sm"
             >
               <Icon icon="ri:whatsapp-line" width="16" />
-              Initiate Inquiry
+              Chat on WhatsApp
             </Link>
           </div>
 
@@ -93,24 +93,24 @@ export default function HeroSection() {
               <p className="font-editorial italic font-bold text-2xl text-[color:var(--sf-text)]">
                 ISO 9001
               </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)] mt-0.5">
-                Certified Plant
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--sf-text-subtle)] mt-0.5">
+                Certified Factory
               </p>
             </div>
             <div>
               <p className="font-editorial italic font-bold text-2xl text-[color:var(--sf-text)]">
                 50 PCS
               </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)] mt-0.5">
-                Low MOQ Line
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--sf-text-subtle)] mt-0.5">
+                Low Minimum Order
               </p>
             </div>
             <div>
               <p className="font-editorial italic font-bold text-2xl text-[color:var(--sf-text)]">
                 99+ Styles
               </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)] mt-0.5">
-                Ready Tooling
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--sf-text-subtle)] mt-0.5">
+                Ready Designs
               </p>
             </div>
           </div>

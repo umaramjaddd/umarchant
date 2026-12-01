@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { appName, appPhone, appPhone2, appEmail } from "@/constants/appName.";
+import { appName, appPhone, appPhone2, appEmail, tagLine } from "@/constants/appName.";
 import Image from "next/image";
 import { FaPhone, FaEnvelope, FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa";
 import { useSelector } from "react-redux";
@@ -41,16 +41,16 @@ export default function Footer() {
               <h2 className="font-editorial font-bold text-2xl tracking-[0.12em] text-[color:var(--sf-text)] uppercase leading-none">
                 {appName}
               </h2>
-              <span className="text-[9px] uppercase tracking-[0.32em] text-[color:var(--sf-text-subtle)] font-semibold mt-1 block">
-                Precision Apparel Atelier
+              <span className="text-[9px] uppercase tracking-[0.26em] text-[color:var(--sf-text-subtle)] font-semibold mt-1 block">
+                {tagLine}
               </span>
             </div>
           </Link>
 
           <p className="text-xs leading-relaxed text-[color:var(--sf-text-muted)] mt-6 max-w-sm font-normal tracking-wide">
-            Bespoke custom apparel manufacturer specializing in architectural sportswear,
-            competition-grade MMA equipment, protective safety workwear, and private-label
-            manufacturing solutions.
+            Custom clothing manufacturer for heavyweight hoodies, team sportswear,
+            MMA &amp; boxing gear, and private-label streetwear with custom logos,
+            labels, and worldwide shipping.
           </p>
 
           <div className="flex gap-4 mt-7">
@@ -81,7 +81,7 @@ export default function Footer() {
         {/* Quick Links - Spans 2 columns */}
         <div className="md:col-span-2">
           <h3 className="text-[11px] uppercase tracking-[0.26em] text-[color:var(--sf-text)] font-bold mb-6">
-            Explore
+            Quick Links
           </h3>
           <ul className="space-y-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--sf-text-muted)]">
             <li>
@@ -91,22 +91,22 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/products" className="hover:text-[color:var(--sf-text)] transition-colors">
-                Archive
+                Products
               </Link>
             </li>
             <li>
               <Link href="/about" className="hover:text-[color:var(--sf-text)] transition-colors">
-                Profile
+                About Us
               </Link>
             </li>
             <li>
               <Link href="/contact" className="hover:text-[color:var(--sf-text)] transition-colors">
-                Contacts
+                Contact
               </Link>
             </li>
             <li>
               <Link href="/faq" className="hover:text-[color:var(--sf-text)] transition-colors">
-                Inquiries
+                FAQs
               </Link>
             </li>
           </ul>

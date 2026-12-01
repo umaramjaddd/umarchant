@@ -27,10 +27,10 @@ export default function CategoryCard({ category }) {
           />
         )}
 
-        {/* Subtle Top Corner Arrow Pill */}
+        {/* Subtle Top Corner Arrow Pill
         <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[var(--sf-surface)]/95 border border-[var(--sf-border)] backdrop-blur-md flex items-center justify-center text-[var(--sf-text)] shadow-sm group-hover:bg-[var(--sf-btn-bg)] group-hover:text-[var(--sf-btn-text)] transition-all duration-300">
           <span className="text-xs leading-none">&nearr;</span>
-        </div>
+        </div> */}
       </div>
 
       {/* Clean Luminous Card Metadata */}
@@ -41,7 +41,7 @@ export default function CategoryCard({ category }) {
 
         <div className="mt-2 pt-2 border-t border-[var(--sf-border)] flex items-center justify-between">
           <p className="text-[color:var(--sf-text-muted)] text-[10px] uppercase tracking-[0.22em] font-semibold flex items-center gap-1.5 group-hover:text-[color:var(--sf-text)] transition-colors duration-300">
-            Explore Collection
+            View Products
           </p>
           <span className="text-xs text-[color:var(--sf-text)] inline-block transition-transform duration-300 group-hover:translate-x-1">
             &rarr;

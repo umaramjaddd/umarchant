@@ -1,5 +1,5 @@
 export const appName = "Umarchant"
 export const tagLine = "Quality Without Compromise"
-export const appEmail = "info@uamrchant.com"
+export const appEmail = "info@umarchant.com"
 export const appPhone = "+92 304 5441722"
 export const appPhone2 = "+92 304 5441722"

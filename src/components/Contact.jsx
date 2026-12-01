@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { appEmail, appName, appPhone, appPhone2 } from "@/constants/appName.";
+import { appEmail, appName, appPhone, appPhone2, tagLine } from "@/constants/appName.";
+import { Icon } from "@iconify/react";
+import Contact3DScene from "./Contact3DScene";
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({
@@ -66,37 +68,54 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="bg-[var(--sf-bg)] text-[var(--sf-text)] overflow-hidden border-t border-[var(--sf-border)] transition-colors duration-500">
+    <section className="bg-[var(--sf-bg)] text-[color:var(--sf-text)] overflow-hidden border-t border-[var(--sf-border)] transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-16">
         <div className="flex flex-col md:flex-row rounded-3xl overflow-hidden border border-[var(--sf-border)] shadow-[var(--sf-card-shadow)] bg-[var(--sf-surface)]">
-          {/* --- LEFT SIDE: STUDIO PHOTOGRAPHY MATTE --- */}
+          {/* --- LEFT SIDE: INTERACTIVE 3D GLOBAL ATELIER STAGE --- */}
           <div className="w-full md:w-5/12 p-4 bg-[var(--sf-surface)]">
-            <div className="relative h-full min-h-[360px] md:min-h-[560px] rounded-2xl overflow-hidden flex flex-col justify-between p-8 group">
+            <div className="relative h-full min-h-[420px] md:min-h-[580px] rounded-2xl overflow-hidden flex flex-col justify-between p-8 bg-[#070709] border border-white/10 select-none">
+              {/* Architectural Dark Grid */}
               <div
-                className="absolute inset-0 bg-cover bg-center grayscale contrast-115 transition-transform duration-1000 group-hover:scale-105 z-0"
+                aria-hidden="true"
+                className="absolute inset-0 opacity-60 pointer-events-none"
                 style={{
+                  backgroundSize: "40px 40px",
                   backgroundImage:
-                    "url('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1000&auto=format&fit=crop')",
+                    "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",
                 }}
               />
 
-              <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/85 z-0" />
+              {/* Radial Studio Glow */}
+              <div
+                aria-hidden="true"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-white/[0.06] blur-[90px] rounded-full pointer-events-none"
+              />
 
-              <div className="relative z-10">
-                <span className="text-[10px] bg-white text-zinc-950 font-bold tracking-[0.28em] uppercase px-3.5 py-1.5 rounded-full shadow-sm">
-                  Performance Atelier
+              {/* Live 3D Global Sculpture */}
+              <Contact3DScene />
+
+              {/* Top Overlay Badges */}
+              <div className="relative z-10 flex items-center justify-between pointer-events-none">
+                <span className="text-[10px] bg-white text-zinc-950 font-bold tracking-[0.22em] uppercase px-3.5 py-1.5 rounded-full shadow-sm">
+                  Worldwide Shipping
+                </span>
+
+                <span className="text-[9px] bg-white/10 backdrop-blur-md text-zinc-200 font-semibold tracking-[0.22em] uppercase px-3 py-1.5 rounded-full border border-white/15 flex items-center gap-1.5">
+                  <Icon icon="ri:drag-move-2-line" className="text-xs" />
+                  360° Spin
                 </span>
               </div>
 
-              <div className="relative z-10 mt-auto transform transition-transform duration-500 group-hover:-translate-y-1">
-                <h3 className="font-editorial font-semibold tracking-tight text-4xl md:text-5xl text-white leading-none select-none">
+              {/* Bottom Identity Lockup */}
+              <div className="relative z-10 mt-auto pointer-events-none">
+                <h3 className="font-editorial font-semibold tracking-tight text-4xl md:text-5xl text-white leading-none">
                   {appName.split(" ")[0]}{" "}
-                  <span className="italic font-normal text-zinc-200">
+                  <span className="italic font-normal text-zinc-300">
                     {appName.split(" ")[1] || ""}
                   </span>
                 </h3>
-                <p className="text-[10px] font-sans font-semibold tracking-[0.34em] text-zinc-200 uppercase mt-3 border-t border-white/25 pt-3 select-none">
-                  Rukan Industries • Sialkot
+                <p className="text-[10px] font-sans font-semibold tracking-[0.26em] text-zinc-200 uppercase mt-3 border-t border-white/20 pt-3">
+                  {tagLine} • Sialkot, Pakistan
                 </p>
               </div>
             </div>
@@ -106,22 +125,22 @@ export default function ContactSection() {
           <div className="w-full md:w-7/12 p-8 md:p-14 flex flex-col justify-center bg-[var(--sf-surface)]">
             <div className="mb-3 flex items-center gap-3">
               <span className="w-6 h-[1px] bg-[var(--sf-text)]" />
-              <span className="text-[var(--sf-text-subtle)] text-[10px] uppercase tracking-[0.32em] font-semibold">
-                Direct Concierge
+              <span className="text-[color:var(--sf-text-subtle)] text-[10px] uppercase tracking-[0.32em] font-bold">
+                Contact Our Team
               </span>
             </div>
 
-            <h2 className="text-3xl md:text-5xl font-editorial font-semibold tracking-tight mb-8 text-[var(--sf-text)] leading-none">
-              Let&apos;s Build Your{" "}
-              <span className="italic font-normal text-[var(--sf-text-muted)]">
-                Brand Together
+            <h2 className="text-3xl md:text-5xl font-editorial font-bold tracking-tight mb-8 text-[color:var(--sf-text)] leading-none">
+              Start Your{" "}
+              <span className="italic font-semibold text-[color:var(--sf-text-subtle)]">
+                Custom Order
               </span>
             </h2>
 
             <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="flex flex-col gap-2">
-                <label className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)]">
-                  Full Name / Label
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)]">
+                  Your Name / Brand Name
                 </label>
                 <input
                   type="text"
@@ -129,12 +148,12 @@ export default function ContactSection() {
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[var(--sf-text)]"
+                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[color:var(--sf-text)]"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)]">
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)]">
                   Email Address
                 </label>
                 <input
@@ -143,13 +162,13 @@ export default function ContactSection() {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[var(--sf-text)]"
+                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[color:var(--sf-text)]"
                 />
               </div>
 
               <div className="md:col-span-2 flex flex-col gap-2">
-                <label className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)]">
-                  Phone / WhatsApp Number
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)]">
+                  WhatsApp / Phone Number
                 </label>
                 <input
                   type="tel"
@@ -157,13 +176,13 @@ export default function ContactSection() {
                   value={formData.phone}
                   onChange={handleChange}
                   required
-                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[var(--sf-text)]"
+                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[color:var(--sf-text)]"
                 />
               </div>
 
               <div className="md:col-span-2 flex flex-col gap-2">
-                <label className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)]">
-                  Order Requirements &amp; Specifications
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)]">
+                  What Do You Want To Manufacture?
                 </label>
                 <textarea
                   rows={3}
@@ -171,7 +190,7 @@ export default function ContactSection() {
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[var(--sf-text)] resize-none"
+                  className="bg-[var(--sf-bg-soft)] border border-[var(--sf-border)] px-4 py-3 rounded-xl text-sm focus:border-[var(--sf-border-hover)] focus:outline-none transition-all duration-200 text-[color:var(--sf-text)] resize-none"
                 />
               </div>
 
@@ -179,7 +198,7 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="md:w-max px-10 py-4 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] disabled:opacity-50 text-[var(--sf-btn-text)] text-[11px] uppercase tracking-[0.26em] font-semibold transition-all duration-300 cursor-pointer border-0 rounded-full shadow-md hover:scale-[1.01]"
+                  className="md:w-max px-10 py-4 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] disabled:opacity-50 text-[color:var(--sf-btn-text)] text-[11px] uppercase tracking-[0.26em] font-bold transition-all duration-300 cursor-pointer border-0 rounded-full shadow-md hover:scale-[1.01]"
                 >
                   {loading ? "Processing..." : "Send Inquiry"}
                 </button>
@@ -188,7 +207,7 @@ export default function ContactSection() {
                   <p
                     className={`text-xs tracking-wide font-semibold ${
                       status.type === "success"
-                        ? "text-[var(--sf-text)]"
+                        ? "text-[color:var(--sf-text)]"
                         : "text-rose-600"
                     }`}
                   >
@@ -200,7 +219,7 @@ export default function ContactSection() {
 
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[var(--sf-border)]">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)] mb-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--sf-text-subtle)] mb-1.5">
                   WhatsApp Lines
                 </p>
                 <div className="flex flex-col gap-1">
@@ -208,7 +227,7 @@ export default function ContactSection() {
                     href={`https://wa.me/${appPhone.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs tracking-wide font-semibold text-[var(--sf-text)] hover:opacity-70 transition"
+                    className="text-xs tracking-wide font-semibold text-[color:var(--sf-text)] hover:opacity-70 transition"
                   >
                     {appPhone}
                   </a>
@@ -216,28 +235,28 @@ export default function ContactSection() {
                     href={`https://wa.me/${appPhone2.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs tracking-wide font-semibold text-[var(--sf-text)] hover:opacity-70 transition"
+                    className="text-xs tracking-wide font-semibold text-[color:var(--sf-text)] hover:opacity-70 transition"
                   >
                     {appPhone2}
                   </a>
                 </div>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)] mb-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--sf-text-subtle)] mb-1.5">
                   Corporate Email
                 </p>
                 <a
                   href={`mailto:${appEmail}`}
-                  className="text-xs tracking-wide font-semibold text-[var(--sf-text)] hover:opacity-70 transition"
+                  className="text-xs tracking-wide font-semibold text-[color:var(--sf-text)] hover:opacity-70 transition"
                 >
                   {appEmail}
                 </a>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--sf-text-subtle)] mb-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--sf-text-subtle)] mb-1.5">
                   Global HQ Network
                 </p>
-                <p className="text-xs tracking-wide font-semibold text-[var(--sf-text)]">
+                <p className="text-xs tracking-wide font-semibold text-[color:var(--sf-text)]">
                   Sialkot, Punjab, Pakistan
                 </p>
               </div>

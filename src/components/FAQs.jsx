@@ -42,11 +42,14 @@ export default function FAQs() {
   return (
     <section className="max-w-5xl mx-auto px-4 py-16 bg-[var(--sf-bg)] border-t border-[var(--sf-border)] transition-colors duration-500">
       <div className="mb-10 pb-5 border-b border-[var(--sf-border)]">
-        <span className="text-[10px] uppercase tracking-[0.32em] text-[var(--sf-text-subtle)] font-semibold block mb-2">
-          04 / Client Concierge
+        <span className="text-[10px] uppercase tracking-[0.32em] text-[var(--sf-text-subtle)] font-bold block mb-2">
+          05 / Helpful Answers
         </span>
-        <h2 className="font-editorial font-semibold text-3xl md:text-5xl text-[var(--sf-text)] tracking-tight leading-none">
-          Common <span className="italic font-normal text-[var(--sf-text-muted)]">Inquiries</span>
+        <h2 className="font-editorial font-bold text-3xl md:text-5xl text-[var(--sf-text)] tracking-tight leading-none">
+          Frequently Asked{" "}
+          <span className="italic font-semibold text-[var(--sf-text-subtle)]">
+            Questions
+          </span>
         </h2>
       </div>
 

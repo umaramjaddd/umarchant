@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ThemeProvider from "@/components/ThemeProvider";
 import ReduxProvider from "../Redux/ReduxProvider";
+import { appName, tagLine } from "@/constants/appName.";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -27,6 +28,21 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
 });
+
+export const metadata = {
+  title: `${appName} — ${tagLine} | Custom Hoodies, Sportswear & Streetwear Manufacturer`,
+  description: `${appName} (${tagLine}) is a custom apparel manufacturer specializing in heavyweight hoodies, sports uniforms, teamwear, and private-label streetwear. Low MOQ 50 pieces with worldwide shipping.`,
+  keywords: [
+    appName,
+    tagLine,
+    "custom hoodie manufacturer",
+    "custom sportswear manufacturer",
+    "streetwear manufacturer",
+    "private label clothing supplier",
+    "bulk hoodies supplier",
+    "custom team uniforms",
+  ],
+};
 
 export default function RootLayout({ children }) {
   return (

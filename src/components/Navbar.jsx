@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { Menu, X, Sun, Moon } from "lucide-react";
-import { appName } from "@/constants/appName.";
+import { appName, tagLine } from "@/constants/appName.";
 import { useStorefrontTheme } from "./ThemeProvider";
 
 export default function Navbar() {
@@ -25,9 +25,9 @@ export default function Navbar() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Products", href: "/products" },
-    { name: "Profile", href: "/about" },
-    { name: "Contacts", href: "/contact" },
-    { name: "Feed", href: "/faq" },
+    { name: "About Us", href: "/about" },
+    { name: "Contact", href: "/contact" },
+    { name: "FAQs", href: "/faq" },
   ];
 
   // Keep Admin navigation light and neutral
@@ -102,8 +102,8 @@ export default function Navbar() {
               <span className="font-editorial font-semibold tracking-[0.14em] text-xl uppercase text-[var(--sf-text)] leading-none">
                 {appName}
               </span>
-              <span className="text-[8px] uppercase tracking-[0.34em] text-[var(--sf-text-subtle)] mt-0.5 font-medium">
-                Bespoke Atelier
+              <span className="text-[8px] uppercase tracking-[0.26em] text-[var(--sf-text-subtle)] mt-0.5 font-semibold">
+                {tagLine}
               </span>
             </div>
           </Link>
@@ -147,7 +147,7 @@ export default function Navbar() {
             <Link href="/contact">
               <button className="bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] text-[var(--sf-btn-text)] text-[10px] uppercase tracking-[0.22em] font-bold px-6 py-3 rounded-full transition-all duration-300 flex items-center gap-2 cursor-pointer border-0 shadow-sm hover:scale-[1.02]">
                 <Icon icon="ri:mail-send-line" width="14" />
-                Send Inquiry
+                Get a Quote
               </button>
             </Link>
           </div>

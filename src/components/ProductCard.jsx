@@ -18,16 +18,16 @@ export default function ProductCard({ product }) {
         {/* Subtle Monochrome Inspect Pill on Hover */}
         <div className="absolute inset-0 bg-black/25 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
           <span className="bg-white text-zinc-950 px-6 py-2.5 text-[10px] uppercase tracking-[0.24em] font-bold rounded-full shadow-lg transition-transform duration-300 transform translate-y-2 group-hover:translate-y-0">
-            Inspect Piece
+            View Details
           </span>
         </div>
 
         {/* Crisp Gallery Price Tag */}
-        <div className="absolute top-2.5 right-2.5 bg-[var(--sf-surface)]/95 backdrop-blur-md px-3 py-1 border border-[var(--sf-border)] rounded-full shadow-xs">
+        {/* <div className="absolute top-2.5 right-2.5 bg-[var(--sf-surface)]/95 backdrop-blur-md px-3 py-1 border border-[var(--sf-border)] rounded-full shadow-xs">
           <p className="text-[var(--sf-text)] text-[11px] font-bold tracking-wider">
             Rs. {product.price}
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* Product Information */}
