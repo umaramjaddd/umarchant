@@ -31,7 +31,7 @@ export default function Footer() {
           <Link href="/" className="group flex items-center gap-3 w-max">
             <div className="relative w-10 h-10 rounded-lg bg-white border border-[var(--sf-border)] p-1 transition-transform duration-300 group-hover:scale-105 shadow-xs">
               <Image
-                src="/logo.png"
+                src="/logo.jpg"
                 alt="Logo"
                 fill
                 className="object-contain grayscale contrast-125 p-0.5"

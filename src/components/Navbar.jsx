@@ -70,7 +70,7 @@ export default function Navbar() {
           <div className="flex w-full items-center justify-between">
             <Link href="/" className="flex items-center">
               <div className="relative w-8 h-8">
-                <Image src="/logo.png" alt="Logo" fill className="object-contain" />
+                <Image src="/logo.jpg" alt="Logo" fill className="object-contain" />
               </div>
               <span className="font-sans font-black tracking-wider text-base ml-2 uppercase text-foreground">
                 {appName}
@@ -96,7 +96,7 @@ export default function Navbar() {
           {/* Logo & Brand Identity */}
           <Link href="/" className="flex items-center group">
             <div className="relative w-9 h-9 overflow-hidden rounded-lg bg-white border border-[var(--sf-border)] p-1 transition-transform duration-300 group-hover:scale-105 shadow-xs">
-              <Image src="/logo.png" alt="Logo" fill className="object-contain grayscale contrast-125 p-0.5" />
+              <Image src="/logo.jpg" alt="Logo" fill className="object-contain grayscale contrast-125 p-0.5" />
             </div>
             <div className="ml-3 flex flex-col">
               <span className="font-editorial font-semibold tracking-[0.14em] text-xl uppercase text-[var(--sf-text)] leading-none">
@@ -159,7 +159,7 @@ export default function Navbar() {
         <div className="flex w-full items-center justify-between">
           <Link href="/" className="flex items-center" onClick={() => setMenuOpen(false)}>
             <div className="relative w-8 h-8 rounded-lg bg-white border border-[var(--sf-border)] p-0.5">
-              <Image src="/logo.png" alt="Logo" fill className="object-contain grayscale contrast-125 p-0.5" />
+              <Image src="/logo.jpg" alt="Logo" fill className="object-contain grayscale contrast-125 p-0.5" />
             </div>
             <span className="font-editorial font-semibold tracking-[0.14em] text-lg ml-2.5 uppercase text-[var(--sf-text)]">
               {appName}

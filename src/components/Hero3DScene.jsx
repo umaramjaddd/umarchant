@@ -1,41 +1,86 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { useStorefrontTheme } from "./ThemeProvider";
 
 /**
- * Kinetic Textile & Obsidian Studio 3D Hero Scene.
- * Renders a solid-shaded undulating satin fabric wave, interlocking glossy obsidian &
- * brushed-platinum rings, and floating studio spheres with crisp directional highlights.
+ * Interactive 360-Degree 3D Cloth-Simulated Hoodie Studio Scene.
+ * Loads the optimized Draco GLB ("Drape Hoodie" by Marashe, CC-BY-4.0) locally from
+ * /models/hoodie-drape.glb inside wrapping metallic orbital rings and a satin floor wave.
  */
-export default function Hero3DScene() {
+export default function Hero3DScene({
+  viewPreset = "front",
+  colorway = "obsidian",
+  onInteract = () => {},
+}) {
   const containerRef = useRef(null);
   const { isDark } = useStorefrontTheme();
-  const matsRef = useRef(null);
+  const [modelLoaded, setModelLoaded] = useState(false);
+
+  const stateRef = useRef({
+    targetRotY: -Math.PI * 0.14,
+    targetRotX: 0.04,
+    isDragging: false,
+    autoSpin: true,
+    mats: null,
+    hoodieMaterials: [],
+  });
+
+  // Smoothly spin between Front and Backside preset
+  useEffect(() => {
+    const s = stateRef.current;
+    s.targetRotY = viewPreset === "back" ? Math.PI * 0.86 : -Math.PI * 0.14;
+    s.targetRotX = 0.04;
+  }, [viewPreset]);
+
+  // Apply chosen colorway dynamically across hoodie cloth materials
+  const applyColorway = (matsList, mode) => {
+    matsList.forEach(({ mat, isLabel }) => {
+      if (isLabel) return;
+      if (mode === "charcoal") {
+        mat.color.setHex(0x2e3038);
+      } else if (mode === "bone") {
+        mat.color.setHex(0xd4d4d8);
+      } else {
+        // Deep Heavyweight Obsidian Black
+        mat.color.setHex(0x141518);
+      }
+      mat.needsUpdate = true;
+    });
+  };
 
   useEffect(() => {
-    const m = matsRef.current;
+    if (stateRef.current.hoodieMaterials.length > 0) {
+      applyColorway(stateRef.current.hoodieMaterials, colorway);
+    }
+  }, [colorway]);
+
+  // Adapt stage lighting & wave materials to White / Black site theme
+  useEffect(() => {
+    const m = stateRef.current.mats;
     if (!m) return;
 
     if (isDark) {
       m.silkMat.color.setHex(0x18181b);
       m.silkMat.emissive.setHex(0x09090b);
       m.ringDarkMat.color.setHex(0xe4e4e7);
-      m.ringAccentMat.color.setHex(0x27272a);
+      m.ringChromeMat.color.setHex(0x71717a);
       m.orbMat.color.setHex(0xffffff);
       m.particleMat.color.setHex(0xffffff);
       m.particleMat.opacity = 0.45;
-      m.ambientLight.intensity = 0.9;
+      m.ambientLight.intensity = 1.45;
     } else {
-      m.silkMat.color.setHex(0xe4e4e7);
-      m.silkMat.emissive.setHex(0xd4d4d8);
+      m.silkMat.color.setHex(0xc4c4ca);
+      m.silkMat.emissive.setHex(0x9ca3af);
       m.ringDarkMat.color.setHex(0x09090b);
-      m.ringAccentMat.color.setHex(0x52525b);
+      m.ringChromeMat.color.setHex(0x52525b);
       m.orbMat.color.setHex(0x000000);
       m.particleMat.color.setHex(0x000000);
-      m.particleMat.opacity = 0.35;
-      m.ambientLight.intensity = 1.35;
+      m.particleMat.opacity = 0.28;
+      m.ambientLight.intensity = 1.75;
     }
   }, [isDark]);
 
@@ -45,6 +90,7 @@ export default function Hero3DScene() {
 
     let animationFrameId;
     let renderer;
+    let disposed = false;
 
     try {
       const width = container.clientWidth || window.innerWidth;
@@ -52,8 +98,8 @@ export default function Hero3DScene() {
 
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-      camera.position.set(0, 0.3, 8.2);
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.set(0, 0.15, 7.2);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -63,29 +109,34 @@ export default function Hero3DScene() {
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.28;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       container.innerHTML = "";
       container.appendChild(renderer.domElement);
 
-      // High-Contrast Studio Lighting
-      const ambientLight = new THREE.AmbientLight(0xffffff, isDark ? 0.9 : 1.35);
+      // Studio Lighting tuned for crisp matte black cloth folds & rim separation
+      const ambientLight = new THREE.AmbientLight(0xffffff, isDark ? 1.45 : 1.75);
       scene.add(ambientLight);
 
       const keyLight = new THREE.DirectionalLight(0xffffff, 3.8);
-      keyLight.position.set(6, 8, 6);
+      keyLight.position.set(5, 7, 6);
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0xd4d4d8, 2.2);
-      fillLight.position.set(-7, 2, 4);
-      scene.add(fillLight);
+      const rimLightLeft = new THREE.DirectionalLight(0xf4f4f5, 3.4);
+      rimLightLeft.position.set(-7, 4, -3);
+      scene.add(rimLightLeft);
 
-      const rimLight = new THREE.PointLight(0xffffff, 24, 24);
-      rimLight.position.set(2, -3, 5);
-      scene.add(rimLight);
+      const rimLightRight = new THREE.PointLight(0xffffff, 28, 22);
+      rimLightRight.position.set(4, 1, 5);
+      scene.add(rimLightRight);
 
-      // 1. Solid-Shaded Undulating 3D Satin Textile Wave (Lower Stage)
-      const silkGeo = new THREE.PlaneGeometry(24, 10, 64, 28);
+      const topBackRim = new THREE.DirectionalLight(0xffffff, 2.4);
+      topBackRim.position.set(0, 6, -6);
+      scene.add(topBackRim);
+
+      // 1. Lower Diagonal Sculpted Satin Wave
+      const silkGeo = new THREE.PlaneGeometry(24, 9, 68, 28);
       const silkPos = silkGeo.attributes.position;
       const baseZ = new Float32Array(silkPos.count);
       for (let i = 0; i < silkPos.count; i++) {
@@ -93,121 +144,221 @@ export default function Hero3DScene() {
       }
 
       const silkMat = new THREE.MeshStandardMaterial({
-        color: isDark ? 0x18181b : 0xe4e4e7,
-        emissive: isDark ? 0x09090b : 0xd4d4d8,
-        emissiveIntensity: 0.2,
-        metalness: 0.35,
-        roughness: 0.32,
+        color: isDark ? 0x18181b : 0xc4c4ca,
+        emissive: isDark ? 0x09090b : 0x9ca3af,
+        emissiveIntensity: 0.16,
+        metalness: 0.3,
+        roughness: 0.36,
         side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.72,
       });
 
       const silkMesh = new THREE.Mesh(silkGeo, silkMat);
-      silkMesh.rotation.x = -Math.PI * 0.41;
-      silkMesh.position.set(0, -2.15, -1.6);
+      silkMesh.rotation.x = -Math.PI * 0.42;
+      silkMesh.rotation.z = 0.08;
+      silkMesh.position.set(1.2, -2.05, -1.4);
       scene.add(silkMesh);
 
-      // 2. Bold Sculpted Obsidian & Brushed-Chrome Interlocking Rings (Right Stage)
-      const sculptureGroup = new THREE.Group();
-      const updatePlacement = (w) => {
-        sculptureGroup.position.x = w >= 1024 ? 1.85 : 0;
-        sculptureGroup.position.y = 0.15;
-        sculptureGroup.scale.setScalar(w >= 1024 ? 1.05 : 0.75);
+      // 2. Hero Centerpiece Stage Group (Real 3D Hoodie + Wrapping Orbital Rings)
+      const stageGroup = new THREE.Group();
+      const updateStagePlacement = (w) => {
+        stageGroup.position.x = w >= 1024 ? 1.55 : 0;
+        stageGroup.position.y = w >= 1024 ? 0.02 : -1.08;
+        stageGroup.scale.setScalar(w >= 1024 ? 1.05 : 0.74);
       };
-      updatePlacement(width);
-      scene.add(sculptureGroup);
+      updateStagePlacement(width);
+      scene.add(stageGroup);
 
+      // Pivot group for 360° Hoodie rotation
+      const hoodiePivot = new THREE.Group();
+      stageGroup.add(hoodiePivot);
+
+      // Load Real 3D Cloth-Simulated Hoodie GLB
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath("/draco/");
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.setDRACOLoader(dracoLoader);
+
+      let loadedGltfScene = null;
+
+      gltfLoader.load(
+        "/models/hoodie-drape.glb",
+        (gltf) => {
+          if (disposed) return;
+          const model = gltf.scene;
+          loadedGltfScene = model;
+
+          model.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const targetHeight = 2.68;
+          const uniformScale = targetHeight / maxDim;
+
+          model.scale.multiplyScalar(uniformScale);
+          model.position.set(
+            -center.x * uniformScale,
+            -center.y * uniformScale,
+            -center.z * uniformScale
+          );
+
+          const collectedMats = [];
+          model.traverse((child) => {
+            if (child.isMesh) {
+              child.castShadow = true;
+              child.receiveShadow = true;
+
+              const materials = Array.isArray(child.material)
+                ? child.material
+                : [child.material];
+
+              materials.forEach((mat) => {
+                if (!mat) return;
+                const matName = (mat.name || "").toLowerCase();
+                const isLabel = matName.includes("label");
+
+                if (!isLabel) {
+                  // Deepen matte French Terry shading so cloth folds catch studio rim light cleanly
+                  mat.roughness = 0.72;
+                  mat.metalness = 0.08;
+                  mat.side = THREE.DoubleSide;
+                }
+                collectedMats.push({ mat, isLabel });
+              });
+            }
+          });
+
+          stateRef.current.hoodieMaterials = collectedMats;
+          applyColorway(collectedMats, colorway);
+
+          hoodiePivot.add(model);
+          setModelLoaded(true);
+        },
+        undefined,
+        (err) => {
+          console.error("Failed to load 3D hoodie model:", err);
+        }
+      );
+
+      // Wrapping Studio Rings (intersecting front & back around the hoodie)
       const ringDarkMat = new THREE.MeshStandardMaterial({
         color: isDark ? 0xe4e4e7 : 0x09090b,
-        metalness: 0.88,
+        metalness: 0.9,
         roughness: 0.16,
       });
 
-      const ringAccentMat = new THREE.MeshStandardMaterial({
-        color: isDark ? 0x27272a : 0x52525b,
-        metalness: 0.82,
-        roughness: 0.22,
+      const ringChromeMat = new THREE.MeshStandardMaterial({
+        color: isDark ? 0x71717a : 0x52525b,
+        metalness: 0.88,
+        roughness: 0.18,
       });
 
-      const mainRingGeo = new THREE.TorusGeometry(2.15, 0.055, 28, 120);
-      const mainRing = new THREE.Mesh(mainRingGeo, ringDarkMat);
-      mainRing.rotation.x = Math.PI * 0.32;
-      mainRing.rotation.y = Math.PI * 0.18;
-      sculptureGroup.add(mainRing);
-
-      const secondRingGeo = new THREE.TorusGeometry(1.65, 0.04, 24, 100);
-      const secondRing = new THREE.Mesh(secondRingGeo, ringAccentMat);
-      secondRing.rotation.x = -Math.PI * 0.28;
-      secondRing.rotation.z = Math.PI * 0.24;
-      sculptureGroup.add(secondRing);
-
-      const thirdRingGeo = new THREE.TorusGeometry(2.65, 0.025, 20, 120);
-      const thirdRing = new THREE.Mesh(thirdRingGeo, ringDarkMat);
-      thirdRing.rotation.y = Math.PI * 0.44;
-      sculptureGroup.add(thirdRing);
-
-      // 3. Sculpted Floating Obsidian Pearls / Orbs
       const orbMat = new THREE.MeshStandardMaterial({
         color: isDark ? 0xffffff : 0x000000,
-        metalness: 0.92,
+        metalness: 0.94,
         roughness: 0.1,
       });
 
-      const orbGeoLg = new THREE.SphereGeometry(0.18, 32, 32);
-      const orbGeoSm = new THREE.SphereGeometry(0.1, 24, 24);
+      const ring1Geo = new THREE.TorusGeometry(1.78, 0.036, 24, 120);
+      const ring1 = new THREE.Mesh(ring1Geo, ringDarkMat);
+      ring1.rotation.x = Math.PI * 0.38;
+      ring1.rotation.y = Math.PI * 0.22;
+      stageGroup.add(ring1);
 
-      const orb1 = new THREE.Mesh(orbGeoLg, orbMat);
-      orb1.position.set(2.15, 0, 0);
-      mainRing.add(orb1);
+      const ring2Geo = new THREE.TorusGeometry(1.46, 0.026, 22, 100);
+      const ring2 = new THREE.Mesh(ring2Geo, ringChromeMat);
+      ring2.rotation.x = -Math.PI * 0.26;
+      ring2.rotation.y = -Math.PI * 0.28;
+      stageGroup.add(ring2);
 
-      const orb2 = new THREE.Mesh(orbGeoSm, orbMat);
-      orb2.position.set(-2.15, 0, 0);
-      mainRing.add(orb2);
+      const ring3Geo = new THREE.TorusGeometry(2.05, 0.022, 18, 120);
+      const ring3 = new THREE.Mesh(ring3Geo, ringDarkMat);
+      ring3.rotation.x = Math.PI * 0.12;
+      ring3.rotation.y = Math.PI * 0.44;
+      stageGroup.add(ring3);
 
-      const orb3 = new THREE.Mesh(orbGeoSm, orbMat);
-      orb3.position.set(0, 1.65, 0);
-      secondRing.add(orb3);
+      // Orbiting Metallic Spheres
+      const orbGeo = new THREE.SphereGeometry(0.085, 24, 24);
+      const orb1 = new THREE.Mesh(orbGeo, orbMat);
+      orb1.position.set(1.78, 0, 0);
+      ring1.add(orb1);
 
-      // 4. Crisp Floating Geometric Particles
-      const particleCount = 110;
-      const pPositions = new Float32Array(particleCount * 3);
+      const orb2 = new THREE.Mesh(orbGeo, orbMat);
+      orb2.position.set(-1.46, 0, 0);
+      ring2.add(orb2);
+
+      const orb3 = new THREE.Mesh(orbGeo, orbMat);
+      orb3.position.set(0, -2.05, 0);
+      ring3.add(orb3);
+
+      // 3. Subtle Ambient Studio Dots
+      const particleCount = 85;
+      const pPos = new Float32Array(particleCount * 3);
       for (let i = 0; i < particleCount; i++) {
-        pPositions[i * 3] = (Math.random() - 0.5) * 14;
-        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 8;
-        pPositions[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1;
+        pPos[i * 3] = (Math.random() - 0.5) * 14;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 8;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 5 - 1;
       }
       const particleGeo = new THREE.BufferGeometry();
-      particleGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+      particleGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
       const particleMat = new THREE.PointsMaterial({
         color: isDark ? 0xffffff : 0x000000,
-        size: 0.042,
+        size: 0.032,
         transparent: true,
-        opacity: isDark ? 0.45 : 0.35,
+        opacity: isDark ? 0.45 : 0.28,
         sizeAttenuation: true,
       });
       const particles = new THREE.Points(particleGeo, particleMat);
       scene.add(particles);
 
-      matsRef.current = {
+      stateRef.current.mats = {
         silkMat,
         ringDarkMat,
-        ringAccentMat,
+        ringChromeMat,
         orbMat,
         particleMat,
         ambientLight,
       };
 
-      const targetPointer = { x: 0, y: 0 };
-      const currentPointer = { x: 0, y: 0 };
+      // Interactive 360° Drag-to-Rotate Controls
+      let lastX = 0;
+      let lastY = 0;
+      let currentRotY = stateRef.current.targetRotY;
+      let currentRotX = stateRef.current.targetRotX;
 
-      const handlePointerMove = (e) => {
-        const rect = container.getBoundingClientRect();
-        targetPointer.x = ((e.clientX - rect.left) / (rect.width || 1)) * 2 - 1;
-        targetPointer.y = -(((e.clientY - rect.top) / (rect.height || 1)) * 2 - 1);
+      const onPointerDown = (e) => {
+        stateRef.current.isDragging = true;
+        stateRef.current.autoSpin = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        onInteract();
       };
 
-      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      const onPointerMove = (e) => {
+        if (!stateRef.current.isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        stateRef.current.targetRotY += dx * 0.012;
+        stateRef.current.targetRotX = Math.max(
+          -0.38,
+          Math.min(0.45, stateRef.current.targetRotX + dy * 0.008)
+        );
+      };
+
+      const onPointerUp = () => {
+        stateRef.current.isDragging = false;
+      };
+
+      const domEl = renderer.domElement;
+      domEl.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerup", onPointerUp);
 
       const handleResize = () => {
         if (!container) return;
@@ -216,9 +367,8 @@ export default function Hero3DScene() {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        updatePlacement(w);
+        updateStagePlacement(w);
       };
-
       window.addEventListener("resize", handleResize);
 
       const clock = new THREE.Clock();
@@ -227,38 +377,34 @@ export default function Hero3DScene() {
         animationFrameId = requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
 
-        currentPointer.x += (targetPointer.x - currentPointer.x) * 0.05;
-        currentPointer.y += (targetPointer.y - currentPointer.y) * 0.05;
-
-        // Smooth organic wave ripple in shaded 3D satin fabric
+        // Smooth organic wave along bottom horizon
         for (let i = 0; i < silkPos.count; i++) {
           const x = silkPos.getX(i);
           const y = silkPos.getY(i);
-          const ripple =
-            Math.sin(x * 0.45 + t * 0.9) * 0.35 +
-            Math.cos(y * 0.55 + t * 0.7) * 0.25;
-          silkPos.setZ(i, baseZ[i] + ripple);
+          const wave =
+            Math.sin(x * 0.42 + t * 0.75) * 0.34 +
+            Math.cos(y * 0.55 + t * 0.6) * 0.22;
+          silkPos.setZ(i, baseZ[i] + wave);
         }
         silkPos.needsUpdate = true;
         silkGeo.computeVertexNormals();
 
-        // Kinetic rings motion
-        mainRing.rotation.z = t * 0.22;
-        mainRing.rotation.y = Math.PI * 0.18 + currentPointer.x * 0.28;
-        mainRing.rotation.x = Math.PI * 0.32 + currentPointer.y * 0.2;
+        if (!stateRef.current.isDragging && stateRef.current.autoSpin) {
+          stateRef.current.targetRotY += 0.0022;
+        }
 
-        secondRing.rotation.z = -t * 0.19;
-        secondRing.rotation.x = -Math.PI * 0.28 + currentPointer.y * 0.25;
+        currentRotY += (stateRef.current.targetRotY - currentRotY) * 0.085;
+        currentRotX += (stateRef.current.targetRotX - currentRotX) * 0.085;
 
-        thirdRing.rotation.x = t * 0.12;
-        thirdRing.rotation.y = Math.PI * 0.44 - currentPointer.x * 0.18;
+        hoodiePivot.rotation.y = currentRotY;
+        hoodiePivot.rotation.x = currentRotX;
+        hoodiePivot.position.y = Math.sin(t * 1.1) * 0.05;
 
-        sculptureGroup.position.y = 0.15 + Math.sin(t * 0.85) * 0.14;
-        particles.rotation.y = t * 0.02 + currentPointer.x * 0.06;
+        ring1.rotation.z = t * 0.22;
+        ring2.rotation.z = -t * 0.18;
+        ring3.rotation.z = t * 0.14;
 
-        camera.position.x = currentPointer.x * 0.28;
-        camera.position.y = 0.3 + currentPointer.y * 0.18;
-        camera.lookAt(0, 0, 0);
+        particles.rotation.y = t * 0.015;
 
         renderer.render(scene, camera);
       };
@@ -266,19 +412,34 @@ export default function Hero3DScene() {
       animate();
 
       return () => {
+        disposed = true;
         cancelAnimationFrame(animationFrameId);
-        window.removeEventListener("pointermove", handlePointerMove);
+        domEl.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("resize", handleResize);
-        matsRef.current = null;
+        dracoLoader.dispose();
+        stateRef.current.mats = null;
+        stateRef.current.hoodieMaterials = [];
+        if (loadedGltfScene) {
+          loadedGltfScene.traverse((child) => {
+            if (child.isMesh) {
+              child.geometry?.dispose();
+              const mats = Array.isArray(child.material)
+                ? child.material
+                : [child.material];
+              mats.forEach((m) => m?.dispose?.());
+            }
+          });
+        }
         silkGeo.dispose();
         silkMat.dispose();
-        mainRingGeo.dispose();
-        secondRingGeo.dispose();
-        thirdRingGeo.dispose();
-        orbGeoLg.dispose();
-        orbGeoSm.dispose();
+        ring1Geo.dispose();
+        ring2Geo.dispose();
+        ring3Geo.dispose();
+        orbGeo.dispose();
         ringDarkMat.dispose();
-        ringAccentMat.dispose();
+        ringChromeMat.dispose();
         orbMat.dispose();
         particleGeo.dispose();
         particleMat.dispose();
@@ -292,8 +453,10 @@ export default function Hero3DScene() {
   return (
     <div
       ref={containerRef}
-      aria-hidden="true"
-      className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-95"
+      title="Drag to rotate 360°"
+      className={`absolute inset-0 w-full h-full z-[1] cursor-grab active:cursor-grabbing touch-pan-y transition-opacity duration-700 ${
+        modelLoaded ? "opacity-100" : "opacity-80"
+      }`}
     />
   );
 }
