@@ -1,49 +1,53 @@
 // src/components/CategoryCard.jsx
-import Link from "next/link"
-import Image from "next/image"
+import Link from "next/link";
+import Image from "next/image";
 
 export default function CategoryCard({ category }) {
-  const isLocal = category.image?.startsWith("/")
+  const isLocal = category.image?.startsWith("/");
 
   return (
     <Link
       href={`/categories/${category.id}`}
-      className="group relative block aspect-[4/5] overflow-hidden bg-card border border-muted-border shadow-diffused rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-soft-glow"
+      className="group block bg-[var(--sf-surface)] border border-[var(--sf-border)] p-3 rounded-2xl transition-all duration-400 hover:-translate-y-1.5 hover:border-[var(--sf-border-hover)] shadow-sm hover:shadow-[var(--sf-card-shadow)]"
     >
-      {/* Image Frame */}
-      <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 opacity-80 group-hover:opacity-100">
+      {/* Bright Framed Visual Window */}
+      <div className="relative overflow-hidden bg-[var(--sf-surface-muted)] aspect-[4/5] rounded-xl">
         {isLocal ? (
           <Image
             src={category.image}
             alt={category.name}
             fill
-            className="object-cover"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
           <img
             src={category.image}
             alt={category.name}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         )}
+
+        {/* Subtle Top Corner Arrow Pill */}
+        <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[var(--sf-surface)]/95 border border-[var(--sf-border)] backdrop-blur-md flex items-center justify-center text-[var(--sf-text)] shadow-sm group-hover:bg-[var(--sf-btn-bg)] group-hover:text-[var(--sf-btn-text)] transition-all duration-300">
+          <span className="text-xs leading-none">&nearr;</span>
+        </div>
       </div>
 
-      {/* Aesthetic Overlay: Slate Charcoal gradient that shifts to a subtle Sky Blue highlight on hover */}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent transition-all duration-300 group-hover:from-sky-950/90 group-hover:via-sky-950/40"></div>
-
-      {/* Title Box */}
-      <div className="absolute bottom-0 left-0 w-full p-6 text-left z-10">
-        <h3 className="font-heading font-black text-base text-white uppercase tracking-wider leading-tight group-hover:text-primary-accent-hover transition-colors duration-300">
+      {/* Clean Luminous Card Metadata */}
+      <div className="pt-3.5 pb-1 px-1 text-left">
+        <h3 className="font-editorial font-bold text-2xl text-[color:var(--sf-text)] tracking-wide leading-tight group-hover:italic transition-all duration-300">
           {category.name}
         </h3>
-        
-        <p className="text-slate-300 text-[10px] uppercase tracking-widest mt-2 font-bold flex items-center gap-1 group-hover:text-white transition-colors duration-300">
-          Explore Item <span className="text-primary-accent group-hover:translate-x-1 transition-transform">&rsaquo;</span>
-        </p>
-      </div>
 
-      {/* Reusable Hover Border Accent */}
-      <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-primary-accent group-hover:w-full transition-all duration-300 pointer-events-none"></div>
+        <div className="mt-2 pt-2 border-t border-[var(--sf-border)] flex items-center justify-between">
+          <p className="text-[color:var(--sf-text-muted)] text-[10px] uppercase tracking-[0.22em] font-semibold flex items-center gap-1.5 group-hover:text-[color:var(--sf-text)] transition-colors duration-300">
+            Explore Collection
+          </p>
+          <span className="text-xs text-[color:var(--sf-text)] inline-block transition-transform duration-300 group-hover:translate-x-1">
+            &rarr;
+          </span>
+        </div>
+      </div>
     </Link>
-  )
+  );
 }

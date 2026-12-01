@@ -7,7 +7,7 @@ import AllProducts from "@/components/AllProducts";
 import {
   fetchCategories,
   fetchSubCategories,
-  fetchProducts
+  fetchProducts,
 } from "@/Redux/Slices/productsSlice";
 
 export default function Products() {
@@ -27,8 +27,8 @@ export default function Products() {
   }, [dispatch, categories.length, products.length]);
 
   return (
-    <div className="flex flex-col px-3 gap-8 w-full self-center bg-background">
-      <AllProducts title="Full Archive" showAll="yes" />
+    <div className="flex flex-col px-4 md:px-6 max-w-7xl mx-auto gap-8 w-full bg-[var(--sf-bg)] text-[var(--sf-text)]">
+      <AllProducts title="Complete Archive" showAll="yes" />
     </div>
   );
 }

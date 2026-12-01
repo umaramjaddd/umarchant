@@ -1,66 +1,77 @@
-// src/components/AboutSection.jsx
-import Image from "next/image"
-import { appName } from "@/constants/appName."
+// src/components/About.jsx
+import Image from "next/image";
+import { appName } from "@/constants/appName.";
 
 export default function AboutSection() {
   return (
-    <section className="py-20 bg-background border-t border-muted-border">
-      <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-12">
-        
-        {/* Left: Modern High-Contrast Image Box */}
+    <section className="py-20 bg-[var(--sf-bg)] border-t border-[var(--sf-border)] transition-colors duration-500">
+      <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center gap-14">
+        {/* Left: Luminous Gallery Box */}
         <div className="w-full md:w-1/2 relative">
-          {/* Subtly tinted background accent block representing high-end manufacturing lines */}
-          <div className="absolute -top-3 -left-3 w-16 h-16 border-t-4 border-l-4 border-primary-accent"></div>
-          
-          <div className="relative z-10 w-full h-[400px] overflow-hidden border border-muted-border shadow-diffused bg-bg-cool-light">
+          <div className="absolute -top-3 -left-3 w-14 h-14 border-t-2 border-l-2 border-[var(--sf-text)] z-20" />
+
+          <div className="relative z-10 w-full h-[380px] overflow-hidden border border-[var(--sf-border)] shadow-[var(--sf-card-shadow)] bg-white rounded-2xl">
             <Image
-              src="/logo.png" 
+              src="/logo.jpg"
               alt="High Performance Manufacturing Facility"
               fill
-              className="object-contain p-8 transition-transform duration-500 hover:scale-105"
+              className="object-contain p-10 grayscale contrast-125 transition-transform duration-700 hover:scale-105"
             />
           </div>
-          
-          <div className="absolute -bottom-3 -right-3 w-1/3 h-1/3 bg-primary-accent-tint/30 -z-0"></div>
+
+          <div className="absolute -bottom-3 -right-3 w-20 h-20 border-b-2 border-r-2 border-[var(--sf-border)] z-20" />
         </div>
 
-        {/* Right: Technical/Corporate Brand Copy */}
+        {/* Right: Editorial Brand Copy */}
         <div className="w-full md:w-1/2 text-left">
-          {/* Section Indicator */}
-          <div className="mb-4 flex items-center gap-2">
-            <span className="text-text-secondary text-xs uppercase tracking-[0.25em] font-black">
-              WHY CHOOSE OUR PLATFORM?
+          <div className="mb-4 flex items-center gap-3">
+            <span className="w-6 h-[1px] bg-[var(--sf-text)]" />
+            <span className="text-[var(--sf-text-subtle)] text-[10px] uppercase tracking-[0.3em] font-semibold">
+              03 / Atelier Heritage
             </span>
           </div>
-          
-          <h2 className="text-3xl md:text-5xl font-heading font-black text-foreground uppercase tracking-tight mb-6 leading-none">
-            ENGINEERED APPAREL & <br/>
-            <span className="bg-clip-text text-transparent bg-brand-gradient">BULK PRODUCTION</span>
+
+          <h2 className="text-4xl md:text-5xl font-editorial font-semibold text-[var(--sf-text)] tracking-tight mb-6 leading-[1.02]">
+            Engineered Apparel &amp;{" "}
+            <span className="block italic font-normal text-[var(--sf-text-muted)]">
+              Bulk Production
+            </span>
           </h2>
-          
-          <div className="space-y-4 text-text-secondary leading-relaxed font-sans text-sm md:text-base uppercase tracking-wide">
-            <p className="font-bold text-foreground">
-              {appName} is a premier custom apparel manufacturer specializing in high-performance sportswear, competitive MMA gear, protective workwear, and reliable private label outsourcing solutions.
+
+          <div className="space-y-4 text-[color:var(--sf-text-muted)] leading-relaxed font-sans text-sm md:text-base">
+            <p className="font-semibold text-[color:var(--sf-text)]">
+              {appName} is a premier custom apparel manufacturer specializing in
+              high-performance sportswear, competition-grade MMA gear, protective
+              workwear, and private-label production lines.
             </p>
-            <p className="text-text-secondary font-normal">
-              Every production run undergoes comprehensive quality inspections to secure durability, streamline custom item assembly, and assure global shipping standards with short turnaround periods.
+            <p className="font-normal text-[color:var(--sf-text-muted)]">
+              Every production batch undergoes multi-stage quality verification to ensure
+              flawless stitch durability, architectural fit consistency, and reliable
+              door-to-door global logistics.
             </p>
           </div>
 
-          {/* Quick Metrics Frame */}
-          <div className="mt-8 pt-6 border-t border-muted-border grid grid-cols-2 gap-4">
+          {/* Monochrome Metrics */}
+          <div className="mt-8 pt-6 border-t border-[var(--sf-border)] grid grid-cols-2 gap-6">
             <div>
-              <p className="font-sans font-black text-2xl text-primary-accent">10+ YEARS</p>
-              <p className="text-text-secondary font-sans font-bold text-[10px] tracking-wider uppercase mt-1">Manufacturing Experience</p>
+              <p className="font-editorial italic font-semibold text-3xl text-[var(--sf-text)]">
+                10+ Years
+              </p>
+              <p className="text-[var(--sf-text-subtle)] font-sans font-medium text-[10px] tracking-[0.2em] uppercase mt-1">
+                Manufacturing Heritage
+              </p>
             </div>
             <div>
-              <p className="font-sans font-black text-2xl text-foreground">LOW MOQ</p>
-              <p className="text-text-secondary font-sans font-bold text-[10px] tracking-wider uppercase mt-1">For All Scale Startups</p>
+              <p className="font-editorial italic font-semibold text-3xl text-[var(--sf-text)]">
+                Low MOQ
+              </p>
+              <p className="text-[var(--sf-text-subtle)] font-sans font-medium text-[10px] tracking-[0.2em] uppercase mt-1">
+                Built For Scaling Labels
+              </p>
             </div>
           </div>
         </div>
-
       </div>
     </section>
-  )
+  );
 }

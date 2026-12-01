@@ -1,75 +1,153 @@
 @import "tailwindcss";
 
 @theme {
-  /* Theme Config Variables (Grey, White & Sky Blue Aesthetic) */
-  --color-background: #FFFFFF;                  /* Clean White Base */
-  --color-foreground: #0F172A;                  /* Deep Slate Charcoal for primary text */
-  --color-bg-cool-light: #F8FAFC;               /* Light Cool Grey */
-  --color-bg-cool-mid: #F1F5F9;                 /* Medium Cool Grey */
-  
-  --color-card: #FFFFFF;                        /* Pure White Cards */
-  --color-muted-border: #E2E8F0;                /* Subtle Soft Borders */
-  
-  --color-text-secondary: #64748B;              /* Muted Cool Grey text */
-  
-  /* Primary Accent (Sky Blue Spectrum) */
-  --color-primary-accent: #0EA5E9;              /* Primary Sky Blue */
-  --color-primary-accent-hover: #38BDF8;        /* Hover / Light Accent */
-  --color-primary-accent-tint: #E0F2FE;         /* Soft Tint / Background Highlight */
+  /* Preserved Base & Admin Palette Tokens */
+  --color-background: #FFFFFF;
+  --color-foreground: #0F172A;
+  --color-bg-cool-light: #F8FAFC;
+  --color-bg-cool-mid: #F1F5F9;
+
+  --color-card: #FFFFFF;
+  --color-muted-border: #E2E8F0;
+
+  --color-text-secondary: #64748B;
+
+  --color-primary-accent: #0EA5E9;
+  --color-primary-accent-hover: #38BDF8;
+  --color-primary-accent-tint: #E0F2FE;
 
   /* Reusable Gradients */
   --background-image-brand-gradient: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
   --background-image-soft-gradient: linear-gradient(180deg, rgba(224, 242, 254, 0.4) 0%, rgba(255, 255, 255, 0) 100%);
-  
+
   /* Reusable Shadows & Glows */
   --shadow-soft-glow: 0 10px 25px -5px rgba(14, 165, 233, 0.15);
-  --shadow-diffused: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  
-  --font-sans: var(--font-body), 'Inter', sans-serif;
+  --shadow-diffused: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
+
+  /* Typography Stacks */
+  --font-sans: var(--font-outfit), var(--font-body), 'Outfit', 'Inter', sans-serif;
   --font-heading: var(--font-heading), 'Plus Jakarta Sans', sans-serif;
+  --font-editorial: var(--font-editorial), 'Cormorant Garamond', Georgia, serif;
+}
+
+/* --- STOREFRONT DYNAMIC THEME TOKENS (DEFAULT: CRISP WHITE & DEEP BLACK) --- */
+:root,
+[data-storefront-theme="light"] {
+  --sf-bg: #FFFFFF;
+  --sf-bg-soft: #F8F8FA;
+  --sf-surface: #FFFFFF;
+  --sf-surface-muted: #F1F1F4;
+  --sf-text: #000000;
+  --sf-text-muted: #18181B;
+  --sf-text-subtle: #3F3F46;
+  --sf-border: #D4D4D8;
+  --sf-border-hover: #000000;
+  --sf-btn-bg: #000000;
+  --sf-btn-hover: #27272A;
+  --sf-btn-text: #FFFFFF;
+  --sf-nav-bg: rgba(255, 255, 255, 0.9);
+  --sf-nav-border: rgba(212, 212, 216, 0.95);
+  --sf-grid-line: rgba(0, 0, 0, 0.045);
+  --sf-card-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.12);
+  --sf-glow: rgba(0, 0, 0, 0.05);
+}
+
+/* --- STOREFRONT NOIR MODE (OBSIDIAN BLACK) --- */
+[data-storefront-theme="dark"] {
+  --sf-bg: #070709;
+  --sf-bg-soft: #0C0C0F;
+  --sf-surface: #111115;
+  --sf-surface-muted: #18181D;
+  --sf-text: #FFFFFF;
+  --sf-text-muted: #D4D4D8;
+  --sf-text-subtle: #A1A1AA;
+  --sf-border: rgba(255, 255, 255, 0.16);
+  --sf-border-hover: #FFFFFF;
+  --sf-btn-bg: #FFFFFF;
+  --sf-btn-hover: #E4E4E7;
+  --sf-btn-text: #000000;
+  --sf-nav-bg: rgba(7, 7, 9, 0.88);
+  --sf-nav-border: rgba(255, 255, 255, 0.14);
+  --sf-grid-line: rgba(255, 255, 255, 0.05);
+  --sf-card-shadow: 0 24px 55px -12px rgba(0, 0, 0, 0.8);
+  --sf-glow: rgba(255, 255, 255, 0.07);
 }
 
 body {
-  background-color: var(--color-background) !important;
-  color: var(--color-foreground) !important;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   font-family: var(--font-sans);
 }
 
-/* Elegant Heading Style presets */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   letter-spacing: -0.02em;
 }
 
-/* Frosted glass utility class */
+.font-editorial {
+  font-family: var(--font-editorial) !important;
+}
+
+/* Frosted glass utility classes */
 .glassmorphism {
-  background-color: rgba(255, 255, 255, 0.7) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+
+.glassmorphism-storefront {
+  background-color: var(--sf-nav-bg) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid var(--sf-nav-border) !important;
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(1.2deg); }
 }
 
 @keyframes pulse-slow {
-  0%, 100% { opacity: 0.3; transform: scale(1) translate(0, 0); }
-  50% { opacity: 0.6; transform: scale(1.1) translate(10px, -10px); }
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(1.08); }
+}
+
+@keyframes fade-in-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-float {
-  animation: float 6s ease-in-out infinite;
+  animation: float 5.5s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 7.5s ease-in-out infinite;
 }
 
 .animate-pulse-slow {
   animation: pulse-slow 10s ease-in-out infinite;
 }
 
-.bg-grid-pattern {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+.animate-fade-in-slide-up {
+  animation: fade-in-slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bg-grid-storefront {
+  background-size: 46px 46px;
+  background-image:
+    linear-gradient(to right, var(--sf-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sf-grid-line) 1px, transparent 1px);
 }

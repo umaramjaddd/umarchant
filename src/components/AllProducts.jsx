@@ -8,38 +8,45 @@ import Link from "next/link";
 export default function AllProducts({ title = "BEST SELLERS", showAll = "no" }) {
   const { products, loading } = useSelector((state) => state.products);
 
-  // Logic to display products
   const displayProducts = showAll === "yes" ? products : products.slice(0, 12);
+  const formattedTitle =
+    title === "Our Masterpieces" ? "Featured Collection" : title;
 
   return (
-    <section className="py-16 bg-background border-t border-muted-border">
-      {/* Left-Aligned Header Style */}
-      <div className="text-left mb-8 flex items-center gap-2">
-        <h2 className="font-heading font-black text-2xl md:text-3xl text-foreground uppercase tracking-wider">
-          {title === "Our Masterpieces" ? "BEST SELLERS" : title.toUpperCase()}
-        </h2>
+    <section className="py-16 bg-[var(--sf-bg)] border-t border-[var(--sf-border)] transition-colors duration-500">
+      {/* Editorial Section Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-5 border-b border-[var(--sf-border)] gap-4">
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.32em] text-[var(--sf-text-subtle)] font-semibold block mb-2">
+            02 / Studio Archive
+          </span>
+          <h2 className="font-editorial font-semibold text-3xl md:text-5xl text-[var(--sf-text)] tracking-tight leading-none">
+            {formattedTitle}
+          </h2>
+        </div>
+        <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--sf-text-muted)] font-medium">
+          {displayProducts.length} Bespoke Pieces
+        </p>
       </div>
 
       {loading && products.length === 0 ? (
-        <div className="flex justify-center py-20 bg-background">
-          <div className="w-8 h-8 border-2 border-primary-accent border-t-transparent rounded-full animate-spin"></div>
+        <div className="flex justify-center py-24 bg-[var(--sf-bg)]">
+          <div className="w-8 h-8 border-2 border-[var(--sf-text)] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
-        /* Grid layout */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {displayProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       )}
-      
+
       {/* Explore All Button */}
       {showAll === "no" && products.length > 12 && (
         <div className="mt-16 text-center">
           <Link href="/products">
-            <button className="px-10 py-4 bg-transparent border-2 border-primary-accent text-primary-accent font-black tracking-widest uppercase text-xs text-center rounded-xl
-                               hover:bg-primary-accent-tint hover:scale-[1.02] hover:shadow-soft-glow transition-all duration-300 cursor-pointer inline-block">
-              Explore All Items
+            <button className="px-10 py-4 bg-[var(--sf-btn-bg)] text-[var(--sf-btn-text)] border border-[var(--sf-btn-bg)] font-semibold tracking-[0.25em] uppercase text-[11px] text-center rounded-full hover:bg-[var(--sf-btn-hover)] hover:scale-[1.02] transition-all duration-300 cursor-pointer inline-block shadow-[var(--sf-card-shadow)]">
+              View Complete Archive
             </button>
           </Link>
         </div>

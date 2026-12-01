@@ -9,24 +9,33 @@ export default function CategoryGrid() {
 
   if (loading && categories.length === 0)
     return (
-      <div className="py-20 flex flex-col items-center bg-background">
-        {/* Spinner changed to primary sky blue */}
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-accent"></div>
-        <p className="mt-4 text-text-secondary font-sans uppercase text-xs tracking-widest font-bold">Loading Collections...</p>
+      <div className="py-24 flex flex-col items-center bg-[var(--sf-bg)]">
+        <div className="animate-spin rounded-full h-9 w-9 border-2 border-[var(--sf-text)] border-t-transparent" />
+        <p className="mt-4 text-[var(--sf-text-subtle)] font-sans uppercase text-[10px] tracking-[0.28em] font-semibold">
+          Loading Collections...
+        </p>
       </div>
     );
 
   return (
-    <section className="py-12 bg-background">
-      {/* Modern, bold left-aligned header style */}
-      <div className="text-left mb-8 flex items-center gap-2">
-        <h2 className="font-heading font-black text-2xl md:text-3xl text-foreground uppercase tracking-wider">
-          Our Categories
-        </h2>
+    <section className="py-16 bg-[var(--sf-bg)] transition-colors duration-500">
+      {/* Editorial Section Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-5 border-b border-[var(--sf-border)] gap-4">
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.32em] text-[var(--sf-text-subtle)] font-semibold block mb-2">
+            01 / Curated Lines
+          </span>
+          <h2 className="font-editorial font-semibold text-3xl md:text-5xl text-[var(--sf-text)] tracking-tight leading-none">
+            Our <span className="italic font-normal text-[var(--sf-text-muted)]">Categories</span>
+          </h2>
+        </div>
+        <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--sf-text-muted)] font-medium">
+          Architectural Precision • Global Export
+        </p>
       </div>
 
-      {/* Grid layout */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Grid Layout */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {categories.map((cat) => (
           <CategoryCard key={cat.id} category={cat} />
         ))}
