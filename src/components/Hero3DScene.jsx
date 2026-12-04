@@ -27,6 +27,7 @@ export default function Hero3DScene({
     autoSpin: true,
     mats: null,
     hoodieMaterials: [],
+    renderOnce: null,
   });
 
   // Smoothly spin between Front and Backside preset
@@ -55,6 +56,7 @@ export default function Hero3DScene({
   useEffect(() => {
     if (stateRef.current.hoodieMaterials.length > 0) {
       applyColorway(stateRef.current.hoodieMaterials, colorway);
+      stateRef.current.renderOnce?.();
     }
   }, [colorway]);
 
@@ -82,13 +84,14 @@ export default function Hero3DScene({
       m.particleMat.opacity = 0.28;
       m.ambientLight.intensity = 1.75;
     }
+    stateRef.current.renderOnce?.();
   }, [isDark]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    let animationFrameId;
+    let animationFrameId = null;
     let renderer;
     let disposed = false;
 
@@ -99,7 +102,7 @@ export default function Hero3DScene({
       const scene = new THREE.Scene();
 
       const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-      camera.position.set(0, 0.15, 7.2);
+      camera.position.set(0, 0.12, 7.6);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -107,7 +110,7 @@ export default function Hero3DScene({
         powerPreference: "high-performance",
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.28;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -135,13 +138,9 @@ export default function Hero3DScene({
       topBackRim.position.set(0, 6, -6);
       scene.add(topBackRim);
 
-      // 1. Lower Diagonal Sculpted Satin Wave
-      const silkGeo = new THREE.PlaneGeometry(24, 9, 68, 28);
-      const silkPos = silkGeo.attributes.position;
-      const baseZ = new Float32Array(silkPos.count);
-      for (let i = 0; i < silkPos.count; i++) {
-        baseZ[i] = silkPos.getZ(i);
-      }
+      // 1. Lower Diagonal Sculpted Satin Wave (animated on GPU to avoid per-frame CPU normal recomputation)
+      const silkGeo = new THREE.PlaneGeometry(24, 9, 40, 16);
+      const waveUniforms = { uTime: { value: 0 } };
 
       const silkMat = new THREE.MeshStandardMaterial({
         color: isDark ? 0x18181b : 0xc4c4ca,
@@ -152,6 +151,25 @@ export default function Hero3DScene({
         side: THREE.DoubleSide,
       });
 
+      silkMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = waveUniforms.uTime;
+        shader.vertexShader =
+          "uniform float uTime;\n" +
+          shader.vertexShader
+            .replace(
+              "#include <beginnormal_vertex>",
+              `#include <beginnormal_vertex>
+              float dzdx = 0.1428 * cos(position.x * 0.42 + uTime * 0.75);
+              float dzdy = -0.121 * sin(position.y * 0.55 + uTime * 0.6);
+              objectNormal = normalize(vec3(-dzdx, -dzdy, 1.0));`
+            )
+            .replace(
+              "#include <begin_vertex>",
+              `#include <begin_vertex>
+              transformed.z += sin(position.x * 0.42 + uTime * 0.75) * 0.34 + cos(position.y * 0.55 + uTime * 0.6) * 0.22;`
+            );
+      };
+
       const silkMesh = new THREE.Mesh(silkGeo, silkMat);
       silkMesh.rotation.x = -Math.PI * 0.42;
       silkMesh.rotation.z = 0.08;
@@ -160,12 +178,36 @@ export default function Hero3DScene({
 
       // 2. Hero Centerpiece Stage Group (Real 3D Hoodie + Wrapping Orbital Rings)
       const stageGroup = new THREE.Group();
-      const updateStagePlacement = (w) => {
-        stageGroup.position.x = w >= 1024 ? 1.55 : 0;
-        stageGroup.position.y = w >= 1024 ? 0.02 : -1.08;
-        stageGroup.scale.setScalar(w >= 1024 ? 1.05 : 0.74);
+      const STAGE_RADIUS = 2.18; // Outer ring3 + orbiting sphere radius
+      const updateStagePlacement = (w, h) => {
+        const aspect = w / Math.max(h, 1);
+        const camZ = w >= 1024 ? 7.6 : 8.2;
+        camera.position.z = camZ;
+        camera.position.y = w >= 1024 ? 0.08 : 0.12;
+
+        const halfH = camZ * Math.tan(THREE.MathUtils.degToRad(20));
+        const halfW = halfH * aspect;
+
+        if (w >= 1024) {
+          // Fit comfortably within the right half of the desktop hero without clipping
+          const maxScaleH = (halfH * 0.88) / STAGE_RADIUS;
+          const maxScaleW = (halfW * 0.48) / STAGE_RADIUS;
+          const s = Math.min(1.0, maxScaleH, maxScaleW);
+          const targetX = Math.min(1.65, Math.max(1.15, halfW - STAGE_RADIUS * s - 0.2));
+          stageGroup.scale.setScalar(s);
+          stageGroup.position.set(targetX, 0.02, 0);
+        } else {
+          // On stacked mobile/tablet layouts, keep all rings safely inside viewport width & lower stage
+          const maxScaleW = (halfW * 0.9) / STAGE_RADIUS;
+          const maxScaleH = (halfH * 0.45) / STAGE_RADIUS;
+          const s = Math.min(0.76, maxScaleW, maxScaleH);
+          const bottomMargin = 0.22;
+          const minY = -halfH + camera.position.y + STAGE_RADIUS * s + bottomMargin;
+          stageGroup.scale.setScalar(s);
+          stageGroup.position.set(0, Math.min(-0.9, minY), 0);
+        }
       };
-      updateStagePlacement(width);
+      updateStagePlacement(width, height);
       scene.add(stageGroup);
 
       // Pivot group for 360° Hoodie rotation
@@ -208,9 +250,6 @@ export default function Hero3DScene({
           const collectedMats = [];
           model.traverse((child) => {
             if (child.isMesh) {
-              child.castShadow = true;
-              child.receiveShadow = true;
-
               const materials = Array.isArray(child.material)
                 ? child.material
                 : [child.material];
@@ -262,26 +301,26 @@ export default function Hero3DScene({
         roughness: 0.1,
       });
 
-      const ring1Geo = new THREE.TorusGeometry(1.78, 0.036, 24, 120);
+      const ring1Geo = new THREE.TorusGeometry(1.78, 0.036, 16, 72);
       const ring1 = new THREE.Mesh(ring1Geo, ringDarkMat);
       ring1.rotation.x = Math.PI * 0.38;
       ring1.rotation.y = Math.PI * 0.22;
       stageGroup.add(ring1);
 
-      const ring2Geo = new THREE.TorusGeometry(1.46, 0.026, 22, 100);
+      const ring2Geo = new THREE.TorusGeometry(1.46, 0.026, 14, 64);
       const ring2 = new THREE.Mesh(ring2Geo, ringChromeMat);
       ring2.rotation.x = -Math.PI * 0.26;
       ring2.rotation.y = -Math.PI * 0.28;
       stageGroup.add(ring2);
 
-      const ring3Geo = new THREE.TorusGeometry(2.05, 0.022, 18, 120);
+      const ring3Geo = new THREE.TorusGeometry(2.05, 0.022, 12, 72);
       const ring3 = new THREE.Mesh(ring3Geo, ringDarkMat);
       ring3.rotation.x = Math.PI * 0.12;
       ring3.rotation.y = Math.PI * 0.44;
       stageGroup.add(ring3);
 
       // Orbiting Metallic Spheres
-      const orbGeo = new THREE.SphereGeometry(0.085, 24, 24);
+      const orbGeo = new THREE.SphereGeometry(0.085, 16, 16);
       const orb1 = new THREE.Mesh(orbGeo, orbMat);
       orb1.position.set(1.78, 0, 0);
       ring1.add(orb1);
@@ -364,56 +403,96 @@ export default function Hero3DScene({
         if (!container) return;
         const w = container.clientWidth || window.innerWidth;
         const h = container.clientHeight || window.innerHeight;
-        camera.aspect = w / h;
+        camera.aspect = w / Math.max(h, 1);
+        updateStagePlacement(w, h);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        updateStagePlacement(w);
       };
+      const resizeObserver = new ResizeObserver(handleResize);
+      resizeObserver.observe(container);
       window.addEventListener("resize", handleResize);
 
       const clock = new THREE.Clock();
+      let elapsed = 0;
+      let isInView = true;
+
+      const renderScene = () => {
+        renderer.render(scene, camera);
+      };
+      stateRef.current.renderOnce = renderScene;
 
       const animate = () => {
-        animationFrameId = requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
-
-        // Smooth organic wave along bottom horizon
-        for (let i = 0; i < silkPos.count; i++) {
-          const x = silkPos.getX(i);
-          const y = silkPos.getY(i);
-          const wave =
-            Math.sin(x * 0.42 + t * 0.75) * 0.34 +
-            Math.cos(y * 0.55 + t * 0.6) * 0.22;
-          silkPos.setZ(i, baseZ[i] + wave);
+        if (disposed || !isInView || document.hidden) {
+          animationFrameId = null;
+          return;
         }
-        silkPos.needsUpdate = true;
-        silkGeo.computeVertexNormals();
+        animationFrameId = requestAnimationFrame(animate);
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        elapsed += dt;
+
+        // GPU vertex wave uniform update (zero CPU vertex/normal work)
+        waveUniforms.uTime.value = elapsed;
 
         if (!stateRef.current.isDragging && stateRef.current.autoSpin) {
-          stateRef.current.targetRotY += 0.0022;
+          stateRef.current.targetRotY += 0.132 * dt;
         }
 
-        currentRotY += (stateRef.current.targetRotY - currentRotY) * 0.085;
-        currentRotX += (stateRef.current.targetRotX - currentRotX) * 0.085;
+        const lerpFactor = 1 - Math.pow(1 - 0.085, dt * 60);
+        currentRotY += (stateRef.current.targetRotY - currentRotY) * lerpFactor;
+        currentRotX += (stateRef.current.targetRotX - currentRotX) * lerpFactor;
 
         hoodiePivot.rotation.y = currentRotY;
         hoodiePivot.rotation.x = currentRotX;
-        hoodiePivot.position.y = Math.sin(t * 1.1) * 0.05;
+        hoodiePivot.position.y = Math.sin(elapsed * 1.1) * 0.05;
 
-        ring1.rotation.z = t * 0.22;
-        ring2.rotation.z = -t * 0.18;
-        ring3.rotation.z = t * 0.14;
+        ring1.rotation.z = elapsed * 0.22;
+        ring2.rotation.z = -elapsed * 0.18;
+        ring3.rotation.z = elapsed * 0.14;
 
-        particles.rotation.y = t * 0.015;
+        particles.rotation.y = elapsed * 0.015;
 
-        renderer.render(scene, camera);
+        renderScene();
       };
 
-      animate();
+      const startLoop = () => {
+        if (!disposed && isInView && !document.hidden && animationFrameId === null) {
+          clock.getDelta(); // reset delta to avoid jump after pause
+          animate();
+        }
+      };
+
+      const stopLoop = () => {
+        if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          isInView = Boolean(entry?.isIntersecting);
+          if (isInView) startLoop();
+          else stopLoop();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(container);
+
+      const onVisibilityChange = () => {
+        if (document.hidden) stopLoop();
+        else startLoop();
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
+
+      startLoop();
 
       return () => {
         disposed = true;
-        cancelAnimationFrame(animationFrameId);
+        stopLoop();
+        observer.disconnect();
+        resizeObserver.disconnect();
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         domEl.removeEventListener("pointerdown", onPointerDown);
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
@@ -421,6 +500,7 @@ export default function Hero3DScene({
         dracoLoader.dispose();
         stateRef.current.mats = null;
         stateRef.current.hoodieMaterials = [];
+        stateRef.current.renderOnce = null;
         if (loadedGltfScene) {
           loadedGltfScene.traverse((child) => {
             if (child.isMesh) {

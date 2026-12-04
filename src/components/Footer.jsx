@@ -34,6 +34,7 @@ export default function Footer() {
                 src="/logo.jpg"
                 alt="Logo"
                 fill
+                sizes="40px"
                 className="object-contain grayscale contrast-125 p-0.5"
               />
             </div>

@@ -129,6 +129,17 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+@keyframes flyout-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .animate-float {
   animation: float 5.5s ease-in-out infinite;
 }
@@ -143,6 +154,10 @@ h1, h2, h3, h4, h5, h6 {
 
 .animate-fade-in-slide-up {
   animation: fade-in-slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-flyout-enter {
+  animation: flyout-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .bg-grid-storefront {

@@ -40,7 +40,7 @@ export default function HomePage() {
         <CategoryGrid />
         <ProductionSteps />
         <QuoteEstimator />
-        <CustomBrandingStudio />
+        {/* <CustomBrandingStudio /> */}
         {/* <AllProducts title="Featured Collection" showAll="no" /> */}
         {/* <AboutSection /> */}
         <FAQs />

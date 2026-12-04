@@ -15,8 +15,9 @@ export default function Contact3DScene() {
     const container = containerRef.current;
     if (!container) return;
 
-    let animationFrameId;
+    let animationFrameId = null;
     let renderer;
+    let disposed = false;
 
     try {
       const width = container.clientWidth || 420;
@@ -33,7 +34,7 @@ export default function Contact3DScene() {
         powerPreference: "high-performance",
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.25;
 
@@ -94,20 +95,20 @@ export default function Contact3DScene() {
         roughness: 0.2,
       });
 
-      const ring1Geo = new THREE.TorusGeometry(1.72, 0.025, 20, 120);
+      const ring1Geo = new THREE.TorusGeometry(1.72, 0.025, 14, 72);
       const ring1 = new THREE.Mesh(ring1Geo, ringMatBright);
       ring1.rotation.x = Math.PI * 0.35;
       ring1.rotation.y = Math.PI * 0.15;
       masterGroup.add(ring1);
 
-      const ring2Geo = new THREE.TorusGeometry(1.98, 0.018, 18, 120);
+      const ring2Geo = new THREE.TorusGeometry(1.98, 0.018, 12, 72);
       const ring2 = new THREE.Mesh(ring2Geo, ringMatSilver);
       ring2.rotation.x = -Math.PI * 0.28;
       ring2.rotation.z = Math.PI * 0.22;
       masterGroup.add(ring2);
 
       // Orbiting Global Node Spheres
-      const nodeGeo = new THREE.SphereGeometry(0.065, 20, 20);
+      const nodeGeo = new THREE.SphereGeometry(0.065, 14, 14);
       const nodeMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         emissive: 0xffffff,
@@ -195,35 +196,77 @@ export default function Contact3DScene() {
       resizeObserver.observe(container);
 
       const clock = new THREE.Clock();
+      let elapsed = 0;
+      let isInView = false;
 
       const animate = () => {
+        if (disposed || !isInView || document.hidden) {
+          animationFrameId = null;
+          return;
+        }
         animationFrameId = requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
+        const dt = Math.min(clock.getDelta(), 0.05);
+        elapsed += dt;
 
         if (!isDragging) {
-          targetRotY += 0.0035;
+          targetRotY += 0.21 * dt;
         }
 
-        currRotY += (targetRotY - currRotY) * 0.08;
-        currRotX += (targetRotX - currRotX) * 0.08;
+        const lerpFactor = 1 - Math.pow(1 - 0.08, dt * 60);
+        currRotY += (targetRotY - currRotY) * lerpFactor;
+        currRotX += (targetRotX - currRotX) * lerpFactor;
 
         masterGroup.rotation.y = currRotY;
         masterGroup.rotation.x = currRotX;
-        masterGroup.position.y = Math.sin(t * 1.1) * 0.08;
+        masterGroup.position.y = Math.sin(elapsed * 1.1) * 0.08;
 
-        coreMesh.rotation.y = -t * 0.25;
-        globeMesh.rotation.z = t * 0.08;
-        ring1.rotation.z = t * 0.3;
-        ring2.rotation.z = -t * 0.22;
-        particles.rotation.y = t * 0.02;
+        coreMesh.rotation.y = -elapsed * 0.25;
+        globeMesh.rotation.z = elapsed * 0.08;
+        ring1.rotation.z = elapsed * 0.3;
+        ring2.rotation.z = -elapsed * 0.22;
+        particles.rotation.y = elapsed * 0.02;
 
         renderer.render(scene, camera);
       };
 
-      animate();
+      const startLoop = () => {
+        if (!disposed && isInView && !document.hidden && animationFrameId === null) {
+          clock.getDelta();
+          animate();
+        }
+      };
+
+      const stopLoop = () => {
+        if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      };
+
+      // Render one initial frame, then animate only while visible in viewport
+      renderer.render(scene, camera);
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          isInView = Boolean(entry?.isIntersecting);
+          if (isInView) startLoop();
+          else stopLoop();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(container);
+
+      const onVisibilityChange = () => {
+        if (document.hidden) stopLoop();
+        else startLoop();
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
 
       return () => {
-        cancelAnimationFrame(animationFrameId);
+        disposed = true;
+        stopLoop();
+        observer.disconnect();
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         domEl.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);

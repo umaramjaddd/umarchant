@@ -111,24 +111,29 @@ const PRODUCTION_STEPS = [
 ];
 
 export default function ProductionSteps() {
+  const sectionRef = useRef(null);
   const cardRefs = useRef([]);
-  const [cardStates, setCardStates] = useState(() =>
-    PRODUCTION_STEPS.map(() => ({ scale: 1, opacity: 1 }))
-  );
+  const activeIndexRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     let rafId = null;
 
     const updateStackProgress = () => {
-      const nextStates = [];
+      rafId = null;
+      const sectionEl = sectionRef.current;
+      if (sectionEl) {
+        const sRect = sectionEl.getBoundingClientRect();
+        // Skip work when ProductionSteps is completely outside the viewport
+        if (sRect.bottom < -100 || sRect.top > window.innerHeight + 100) {
+          return;
+        }
+      }
+
       let currentActive = 0;
 
       cardRefs.current.forEach((el, idx) => {
-        if (!el) {
-          nextStates.push({ scale: 1, opacity: 1 });
-          return;
-        }
+        if (!el) return;
 
         const stickyTop = 96 + idx * 18;
         const rect = el.getBoundingClientRect();
@@ -137,24 +142,24 @@ export default function ProductionSteps() {
           currentActive = idx;
         }
 
-        // Check how far the NEXT card has slid over this card
+        // Mutate DOM styles directly to avoid React re-renders on every scroll tick
         const nextEl = cardRefs.current[idx + 1];
         if (nextEl) {
           const nextRect = nextEl.getBoundingClientRect();
           const overlapDistance = Math.max(0, 420 - nextRect.top);
           const progress = Math.min(1, overlapDistance / 280);
-          nextStates.push({
-            scale: 1 - progress * 0.055,
-            opacity: 1 - progress * 0.18,
-          });
+          el.style.transform = `scale(${1 - progress * 0.055})`;
+          el.style.opacity = `${1 - progress * 0.18}`;
         } else {
-          nextStates.push({ scale: 1, opacity: 1 });
+          el.style.transform = "scale(1)";
+          el.style.opacity = "1";
         }
       });
 
-      setActiveIndex(currentActive);
-      setCardStates(nextStates);
-      rafId = null;
+      if (activeIndexRef.current !== currentActive) {
+        activeIndexRef.current = currentActive;
+        setActiveIndex(currentActive);
+      }
     };
 
     const onScroll = () => {
@@ -175,7 +180,10 @@ export default function ProductionSteps() {
   }, []);
 
   return (
-    <section className="py-20 bg-[var(--sf-bg)] border-t border-[var(--sf-border)] transition-colors duration-500">
+    <section
+      ref={sectionRef}
+      className="py-20 bg-[var(--sf-bg)] border-t border-[var(--sf-border)] transition-colors duration-500"
+    >
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-[var(--sf-border)] gap-4">
         <div>
@@ -213,7 +221,6 @@ export default function ProductionSteps() {
       {/* Sticky Overlapping Card Stack */}
       <div className="relative flex flex-col gap-10 pb-10">
         {PRODUCTION_STEPS.map((item, index) => {
-          const anim = cardStates[index] || { scale: 1, opacity: 1 };
           const topOffset = 92 + index * 18;
 
           return (
@@ -225,10 +232,9 @@ export default function ProductionSteps() {
               style={{
                 top: `${topOffset}px`,
                 zIndex: index + 1,
-                transform: `scale(${anim.scale})`,
-                opacity: anim.opacity,
+                willChange: "transform, opacity",
               }}
-              className="sticky origin-top transition-transform duration-150 ease-out"
+              className="sticky origin-top"
             >
               <div className="relative overflow-hidden bg-[var(--sf-surface)] border border-[var(--sf-border)] rounded-3xl p-7 sm:p-10 md:p-12 shadow-[var(--sf-card-shadow)]">
                 {/* Subtle Architectural Grid Accent */}
