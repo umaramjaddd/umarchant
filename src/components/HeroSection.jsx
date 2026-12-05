@@ -70,7 +70,7 @@ export default function HeroSection() {
 
           <p className="text-[color:var(--sf-text-muted)] text-sm md:text-base max-w-lg font-normal leading-relaxed tracking-wide">
             {appName} manufactures custom hoodies, sports uniforms, and heavyweight
-            streetwear with your own logo, labels, and packaging. Start from just 50
+            streetwear with your own logo, labels, and packaging. Start from just 30
             pieces per design with fast worldwide shipping.
           </p>
 
@@ -104,7 +104,7 @@ export default function HeroSection() {
             </div>
             <div>
               <p className="font-editorial italic font-bold text-2xl text-[color:var(--sf-text)]">
-                50 PCS
+                30 PCS
               </p>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--sf-text-subtle)] mt-0.5">
                 Low Minimum Order

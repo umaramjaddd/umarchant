@@ -6,6 +6,7 @@ import Image from "next/image";
 import { FaPhone, FaEnvelope, FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { usePathname } from "next/navigation";
+import { openCookieSettings } from "./CookieConsent";
 
 export default function Footer() {
   const { categories, subCategories } = useSelector((state) => state.products);
@@ -182,13 +183,20 @@ export default function Footer() {
         <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[color:var(--sf-text-subtle)]">
           © {new Date().getFullYear()} {appName.toUpperCase()} — Bespoke Custom Apparel. All Rights Reserved.
         </p>
-        <div className="flex gap-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)]">
+        <div className="flex flex-wrap justify-center gap-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--sf-text-subtle)]">
           <Link href="/privacypolicy" className="hover:text-[color:var(--sf-text)] transition-colors">
             Privacy Policy
           </Link>
           <Link href="/terms" className="hover:text-[color:var(--sf-text)] transition-colors">
             Terms of Service
           </Link>
+          <button
+            type="button"
+            onClick={openCookieSettings}
+            className="hover:text-[color:var(--sf-text)] transition-colors uppercase cursor-pointer"
+          >
+            Cookie Settings
+          </button>
         </div>
       </div>
     </footer>

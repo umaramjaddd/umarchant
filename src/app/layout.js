@@ -4,6 +4,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ThemeProvider from "@/components/ThemeProvider";
 import ReduxProvider from "../Redux/ReduxProvider";
+import { GoogleTranslateHost } from "@/components/LanguageTranslator";
+import CookieConsent from "@/components/CookieConsent";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { appName, tagLine } from "@/constants/appName.";
 
 const cormorant = Cormorant_Garamond({
@@ -31,7 +34,7 @@ const inter = Inter({
 
 export const metadata = {
   title: `${appName} — ${tagLine} | Custom Hoodies, Sportswear & Streetwear Manufacturer`,
-  description: `${appName} (${tagLine}) is a custom apparel manufacturer specializing in heavyweight hoodies, sports uniforms, teamwear, and private-label streetwear. Low MOQ 50 pieces with worldwide shipping.`,
+  description: `${appName} (${tagLine}) is a custom apparel manufacturer specializing in heavyweight hoodies, sports uniforms, teamwear, and private-label streetwear. Low MOQ 30 pieces with worldwide shipping.`,
   keywords: [
     appName,
     tagLine,
@@ -53,9 +56,12 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
         <ReduxProvider>
           <ThemeProvider>
+            <GoogleTranslateHost />
             <Navbar />
             <main className="pt-[64px] md:pt-[82px]">{children}</main>
             <Footer />
+            <CookieConsent />
+            <FloatingWhatsApp />
           </ThemeProvider>
         </ReduxProvider>
       </body>

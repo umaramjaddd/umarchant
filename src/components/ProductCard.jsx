@@ -42,7 +42,7 @@ export default function ProductCard({ product }) {
           </p>
 
           <span className="bg-[var(--sf-surface-muted)] text-[color:var(--sf-text)] border border-[var(--sf-border)] text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider">
-            MOQ 50 PCS
+            MOQ 30 PCS
           </span>
         </div>
       </div>

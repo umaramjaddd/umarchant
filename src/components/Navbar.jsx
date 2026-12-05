@@ -10,6 +10,7 @@ import { Menu, X, Sun, Moon, ChevronDown, ArrowRight } from "lucide-react";
 import { appName, tagLine } from "@/constants/appName.";
 import { useStorefrontTheme } from "./ThemeProvider";
 import ProductsFlyout from "./ProductsFlyout";
+import LanguageTranslator from "./LanguageTranslator";
 import {
   fetchCategories,
   fetchSubCategories,
@@ -241,8 +242,10 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Actions: Theme Toggle + Send Inquiry */}
-          <div className="flex items-center gap-3">
+          {/* Actions: Language Translator + Theme Toggle + Send Inquiry */}
+          <div className="flex items-center gap-2.5">
+            <LanguageTranslator variant="desktop" />
+
             {/* Sleek Blanc / Noir Theme Switcher */}
             <button
               type="button"
@@ -252,13 +255,13 @@ export default function Navbar() {
               className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-[var(--sf-border)] bg-[var(--sf-surface-muted)] text-[var(--sf-text)] hover:border-[var(--sf-border-hover)] transition-all duration-300 cursor-pointer shadow-xs"
             >
               {isDark ? <Sun size={13} /> : <Moon size={13} />}
-              <span className="text-[9px] uppercase tracking-[0.22em] font-semibold">
+              <span className="text-[9px] uppercase tracking-[0.22em] font-semibold hidden lg:inline">
                 {isDark ? "White" : "Black"}
               </span>
             </button>
 
             <Link href="/contact">
-              <button className="bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] text-[var(--sf-btn-text)] text-[10px] uppercase tracking-[0.22em] font-bold px-6 py-3 rounded-full transition-all duration-300 flex items-center gap-2 cursor-pointer border-0 shadow-sm hover:scale-[1.02]">
+              <button className="bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] text-[var(--sf-btn-text)] text-[10px] uppercase tracking-[0.22em] font-bold px-5 lg:px-6 py-3 rounded-full transition-all duration-300 flex items-center gap-2 cursor-pointer border-0 shadow-sm hover:scale-[1.02]">
                 <Icon icon="ri:mail-send-line" width="14" />
                 Get a Quote
               </button>
@@ -397,6 +400,8 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <LanguageTranslator variant="mobile" />
+
             <Link
               href="/contact"
               onClick={closeMobileMenu}

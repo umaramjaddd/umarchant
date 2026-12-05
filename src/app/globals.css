@@ -160,6 +160,56 @@ h1, h2, h3, h4, h5, h6 {
   animation: flyout-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes wa-sonar {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes wa-nudge {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-wa-sonar {
+  animation: wa-sonar 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-wa-sonar-delayed {
+  animation: wa-sonar 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+
+.animate-wa-nudge {
+  animation: wa-nudge 3.2s ease-in-out infinite;
+}
+
+/* Suppress legacy Google Translate top bar & tooltips so fixed Navbar stays aligned */
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
 .bg-grid-storefront {
   background-size: 46px 46px;
   background-image:

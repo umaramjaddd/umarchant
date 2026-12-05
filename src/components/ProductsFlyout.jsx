@@ -329,7 +329,7 @@ export default function ProductsFlyout({ onClose, onMouseEnter, onMouseLeave }) 
                 {/* Manufacturing Trust Footer */}
                 <div className="pt-4 mt-5 border-t border-[var(--sf-border)] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    {["MOQ 50 PCS", "Private Label", "Global Air Freight"].map((tag) => (
+                    {["MOQ 30 PCS", "Private Label", "Global Air Freight"].map((tag) => (
                       <span
                         key={tag}
                         className="text-[9px] uppercase tracking-[0.18em] font-bold px-2.5 py-1 rounded-full bg-[var(--sf-surface-muted)] border border-[var(--sf-border)] text-[var(--sf-text-muted)]"
@@ -426,7 +426,7 @@ export default function ProductsFlyout({ onClose, onMouseEnter, onMouseLeave }) 
                               {prod.name}
                             </p>
                             <p className="text-[9px] uppercase tracking-[0.16em] text-[var(--sf-text-subtle)] truncate mt-0.5">
-                              {prod.material || "Custom Craft"} • MOQ 50
+                              {prod.material || "Custom Craft"} • MOQ 30
                             </p>
                           </div>
                           <ArrowRight

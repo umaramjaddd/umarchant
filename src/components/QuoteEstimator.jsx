@@ -54,7 +54,7 @@ const TECHNIQUE_OPTIONS = [
   { id: "blank", label: "Clean Blank Cut & Sew", extraDays: 0 },
 ];
 
-const QUANTITY_PRESETS = [50, 150, 300, 500, 1000];
+const QUANTITY_PRESETS = [30, 150, 300, 500, 1000];
 
 export default function QuoteEstimator() {
   const [selectedGarment, setSelectedGarment] = useState(GARMENT_OPTIONS[0]);
@@ -144,7 +144,7 @@ export default function QuoteEstimator() {
         </div>
 
         <p className="text-[11px] uppercase tracking-[0.22em] text-[color:var(--sf-text-muted)] font-semibold">
-          Minimum Order 50 Pieces • Instant Quote
+          Minimum Order 30 Pieces • Instant Quote
         </p>
       </div>
 
@@ -247,9 +247,9 @@ export default function QuoteEstimator() {
 
             <input
               type="range"
-              min={50}
+              min={30}
               max={1500}
-              step={25}
+              step={10}
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
               className="w-full accent-zinc-950 cursor-pointer mb-4"
